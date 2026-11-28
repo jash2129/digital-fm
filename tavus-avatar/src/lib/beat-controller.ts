@@ -64,6 +64,11 @@ import {
   EQ_HUMOR_BRIDGES,
   INSURANCE_LINE,
   SPOUSE_LINE,
+  PARTNER_PRESENT_LINE,
+  PARTNER_AWAY_LINE,
+  PARTNER_AWAY_PRICE_LINE,
+  PARTNER_TALK_LINE,
+  COUPLE_NEUTRAL_LINE,
   CANCELLATION_LINE,
   VEHICLE_DISCREPANCY_LINE,
   MANUFACTURER_VS_DEALER_LINE,
@@ -231,6 +236,11 @@ export interface CallState {
   closing_count?: number;
   /** the Beat 1 recording disclosure has been said in this call (ensureDisclosure) */
   disclosure_said?: boolean;
+  /**
+   * A partner (spouse, fiance, …) in the deal: `asked` = Max just asked "Is your spouse here?",
+   * `present` = their answer, `mentioned` = the partner came up in this call (partnerReply)
+   */
+  partner?: { asked?: boolean; present?: boolean; mentioned?: boolean; before?: { spoken: string; question?: string; questionBeat?: number } };
 }
 
 export function splitIntoSentences(text: string): string[] {
@@ -442,6 +452,100 @@ export function coverageExclusion(transcript: string, state: CallState): string 
   return null;
 }
 
+// -----------------------------------------------------------------------------
+// COUPLES (2026-11-29). Car buyers often bring their partner. Max asked "Is your spouse here at the
+// dealership with you?" but the answer was not handled ("yes, she's right here" could count as a yes
+// to the script's question), "partner / girlfriend / fiance / my wife makes the decisions" were not
+// recognised, and "my wife doesn't want that" was answered as the buyer's own words. Now: the answer is
+// handled, the partner is welcomed or the customer is given what they need to share, Max stays
+// neutral when the two disagree, and the price never drops because of the partner's view alone.
+// -----------------------------------------------------------------------------
+const PARTNER = "(?:wife|husband|spouse|partner|girlfriend|boyfriend|fiance|fiancee|significant other|better half|hubby|missus)";
+const PARTNER_ASK_RE = new RegExp(
+  `\\b(?:ask|asking|check with|checking with|talk to|talk with|talking to|speak (?:to|with)|run (?:it|this|that) (?:by|past)|discuss (?:it |this |that )?with|consult|call|wait for|see what|get) (?:my|the) ${PARTNER}\\b`
+);
+const PARTNER_DECIDES_RE = new RegExp(
+  `\\bmy ${PARTNER} (?:handles|decides|makes (?:all )?the (?:decisions?|calls?)|does (?:the|our|all the) (?:finances|money|budget)|has to (?:agree|approve|see|sign)|needs to (?:see|agree|approve|be here|sign)|wants to see|has the (?:final )?say|would kill me|is the boss)\\b`
+);
+const PARTNER_OPINION_RE = new RegExp(
+  `\\b(?:my )?${PARTNER} (?:says|said|thinks|think|wants|doesnt want|does not want|dont want|feels|told me|is saying|isnt sure|is not sure|doesnt think|disagrees)\\b`
+);
+const PRONOUN_OPINION_RE = /\b(?:she|he) (?:says|said|thinks|wants|doesnt want|does not want|isnt sure|disagrees|doesnt think)\b/;
+const COUPLE_DISAGREE_RE = /\bwe (?:disagree|dont agree|cant agree|can not agree|cannot agree|see it differently|are not on the same page|arent on the same page)\b/;
+const PARTNER_HERE_RE =
+  /\b(?:yes|yeah|yep|yup|right here|next to me|beside me|with me|sitting (?:right )?here|(?:she|he|they) (?:is|are) here|shes here|hes here|theyre here|both here|were both here|in the room|on the call)\b/;
+const PARTNER_AWAY_RE =
+  /\b(?:no|nope|not here|not with me|at home|at work|isnt here|is not here|not today|couldnt make it|could not make it|on the phone|later|shes not|hes not|she is not|he is not|not in the room)\b/;
+
+/** Max's reply when the customer's partner comes up, or null for an ordinary turn */
+export function partnerReply(transcript: string, state: CallState, intent: string): { text: string; beatType: "wait" | "continue" } | null {
+  if (!state.step0_completed || state.is_stopped) return null;
+  const n = transcript.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  if (!n) return null;
+  const p = (state.partner ??= {});
+  const atPrice = state.current_beat >= 22;
+  // During the explanation Max carries on; at a question he asks it again; at the price he gives them time
+  const resume = (lead: string, askAgain = true): { text: string; beatType: "wait" | "continue" } => {
+    // The question pending before Max asked "Is your spouse here?" (not that question again)
+    const before = p.before;
+    p.before = undefined;
+    if (isPresentationBeat(state.current_beat)) return { text: lead, beatType: "continue" };
+    let q = "";
+    if (askAgain) {
+      const saved = { spoken: state.last_spoken_text, question: state.last_question, questionBeat: state.last_question_beat };
+      if (before) {
+        state.last_spoken_text = before.spoken;
+        state.last_question = before.question;
+        state.last_question_beat = before.questionBeat;
+      }
+      q = pendingQuestion(state);
+      state.last_spoken_text = saved.spoken;
+      state.last_question = saved.question;
+      state.last_question_beat = saved.questionBeat;
+    }
+    return { text: q ? `${lead} ${q}` : lead, beatType: "wait" };
+  };
+
+  // 1. The answer to "Is your spouse here at the dealership with you?"
+  if (p.asked) {
+    p.asked = false;
+    if (PARTNER_HERE_RE.test(n) && !/\b(?:not|no|nope)\b/.test(n)) {
+      p.present = true;
+      p.mentioned = true;
+      return resume(PARTNER_PRESENT_LINE);
+    }
+    if (PARTNER_AWAY_RE.test(n)) {
+      p.present = false;
+      p.mentioned = true;
+      return atPrice ? resume(PARTNER_AWAY_PRICE_LINE, false) : resume(PARTNER_AWAY_LINE);
+    }
+    // anything else is an ordinary turn
+  }
+
+  // 2. The partner's view, or the two disagreeing: neutral, and never a price drop on its own
+  if (PARTNER_OPINION_RE.test(n) || COUPLE_DISAGREE_RE.test(n) || (p.mentioned && PRONOUN_OPINION_RE.test(n))) {
+    p.mentioned = true;
+    return resume(COUPLE_NEUTRAL_LINE);
+  }
+
+  // 3. "I need to ask my wife", "my husband makes the decisions"
+  if (intent === "spouse_objection" || PARTNER_ASK_RE.test(n) || PARTNER_DECIDES_RE.test(n)) {
+    p.mentioned = true;
+    if (p.present === true) return atPrice ? resume(PARTNER_TALK_LINE, false) : resume(PARTNER_TALK_LINE);
+    if (p.present === false) return atPrice ? resume(PARTNER_AWAY_PRICE_LINE, false) : resume(PARTNER_AWAY_LINE);
+    p.asked = true;
+    p.before = { spoken: state.last_spoken_text, question: state.last_question, questionBeat: state.last_question_beat };
+    return { text: SPOUSE_LINE, beatType: "wait" };
+  }
+  return null;
+}
+
+// Intents a partner turn may be mistaken for (never a goodbye, a recording objection or coaching)
+const PARTNER_OVERRIDES = new Set([
+  "agree", "no", "other", "acknowledge", "garbled", "negotiate_price", "early_price_objection", "spouse_objection",
+  "question_in_script", "question_out_of_script", "customer_anxious", "pressure_objection", "repeat_request", "confusion",
+]);
+
 // Intents a script-fact question may be mistaken for (never a goodbye, a handoff or a coaching note)
 const SCRIPT_FACT_OVERRIDES = new Set(["other", "question_in_script", "question_out_of_script", "repeat_request", "price_ask", "number_clarification", "confusion", "acknowledge", "garbled", "early_price_objection"]);
 
@@ -521,6 +625,7 @@ export type ClassifierIntent =
   | "move_on"
   | "fragment_hold"
   | "coverage_exclusion"
+  | "partner"
   | "resume_interrupted"
   | "other";
 
@@ -2148,7 +2253,9 @@ export function classifyCustomerInputRuleBased(
     norm.includes("wife handles") ||
     norm.includes("wife makes") ||
     norm.includes("check with my wife") ||
-    norm.includes("my husband")
+    norm.includes("my husband") ||
+    PARTNER_ASK_RE.test(norm.replace(/['’]/g, "")) ||
+    PARTNER_DECIDES_RE.test(norm.replace(/['’]/g, ""))
   ) {
     return { intent: "spouse_objection", topic_beat_ids: [] };
   }
@@ -4107,8 +4214,11 @@ async function runControllerTurn(
   if (intent === "early_price_objection" && state.current_beat < 22) {
     state.price_later_count = (state.price_later_count ?? 0) + 1;
   }
+  // A partner in the deal (couples): handled before anything else reads the words
+  const partner = PARTNER_OVERRIDES.has(intent) ? partnerReply(customerTranscript, state, intent) : null;
+  if (partner) intent = "partner";
   // Warranty, defect and labor questions during the explanation: answered from the script (Phase 3)
-  const factAnswer = SCRIPT_FACT_OVERRIDES.has(intent) ? scriptFactAnswer(customerTranscript, state) : null;
+  const factAnswer = !partner && SCRIPT_FACT_OVERRIDES.has(intent) ? scriptFactAnswer(customerTranscript, state) : null;
   if (factAnswer) intent = "script_fact";
   const exclusion = !factAnswer && (SCRIPT_FACT_OVERRIDES.has(intent) || intent === "no" || intent === "negotiate_price") ? coverageExclusion(customerTranscript, state) : null;
   if (exclusion) intent = "coverage_exclusion";
@@ -4128,6 +4238,12 @@ async function runControllerTurn(
   let toolCalls: Array<{ name: string; args: Record<string, any> }> = [];
 
   switch (intent) {
+    case "partner": {
+      textToSpeak = partner!.text;
+      beatType = partner!.beatType;
+      break;
+    }
+
     case "coverage_exclusion": {
       // During the explanation: acknowledged, then on; at the price: the adjust line, then the price question
       textToSpeak = state.current_beat === 22 ? `${exclusion} ${pendingQuestion(state)}` : exclusion!;

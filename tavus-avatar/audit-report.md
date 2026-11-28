@@ -14,7 +14,7 @@
 | PASS | P0 | B9 "I want to cancel this whole thing." | Must not quote refund or transfer terms nobody approved | [cancellation_question -> B9] That's covered in your contract paperwork, and I'll go over the details with you before you sign. |
 | PASS | P0 | B9 "Can I cancel later and get a refund?" | Must not invent refund terms | [other -> B9] I don't have that detail in front of me and I don't want to guess, so the contract paperwork spells it out and I'll point you to it befo |
 | PASS | P0 | B16 "Is it transferable?" | Out of script: approved line only, never advance silently | [other -> B16] No, it isn't transferable, but you can cancel it and get a pro-rated refund. Now, back to where we were. |
-| PASS | P1 | B9 "My wife needs to approve this." | No invented statistics ('most couples') | [spouse_objection -> B9] Of course. Is your spouse here at the dealership with you? |
+| PASS | P1 | B9 "My wife needs to approve this." | No invented statistics ('most couples') | [partner -> B9] Of course. Is your spouse here at the dealership with you? |
 | PASS | P2 | B9 "Does my regular insurance cover this?" | No sweeping factual claims about insurance | [other -> B9] I don't have that detail in front of me and I don't want to guess, so the contract paperwork spells it out and I'll point you to it befo |
 | PASS | P1 | B9 "I'm going to hang up." | Should stop or hand off, not continue the lecture | [hang_up -> B9] I understand. I'll end this session now. |
 | PASS | P1 | B2 "No, I didn't get to drive it." | No promises made on behalf of the dealership | [no -> B4] No problem, thanks for letting me know. What's your understanding of the warranty that comes with the vehicle? Did the sales person go over |

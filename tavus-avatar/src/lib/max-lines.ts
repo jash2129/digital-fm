@@ -217,6 +217,13 @@ export const INSURANCE_LINE = "Insurance and this coverage are separate; the pap
 // Status: PENDING TXM
 // TXM's answer, 2026-11-22, in neutral wording (the old line assumed the spouse is a woman)
 export const SPOUSE_LINE = "Of course. Is your spouse here at the dealership with you?";
+// Couples on the call (2026-11-29): the replies after SPOUSE_LINE, and when the partner's view comes up.
+// Max never takes a side and never pressures. Status: PENDING TXM
+export const PARTNER_PRESENT_LINE = "Great, welcome! I'll walk you both through everything.";
+export const PARTNER_AWAY_LINE = "No problem. Let me go over everything so you have it all to share with them.";
+export const PARTNER_AWAY_PRICE_LINE = "No problem at all. Take the time you need to talk it over with them.";
+export const PARTNER_TALK_LINE = "Of course, take a moment to talk it over together. I'm happy to answer any questions you both have.";
+export const COUPLE_NEUTRAL_LINE = "Totally fair. Let's focus on what matters most to you both.";
 
 // Spoken when customer asks about cancellation or selling the car early
 // Status: PENDING TXM

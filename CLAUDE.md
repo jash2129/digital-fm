@@ -163,6 +163,14 @@ project planning thread, not in this repo. Below is what's actually landed in co
   (`coverageExclusion`): the approved exclusion lines during the explanation, `DROP_MAINTENANCE_LINE` /
   `DROP_COVERAGE_LINE` + the price question at Beat 22. After the call closes, the closing line is said
   once, then silence. `src/lib/phase4.test.ts`.
+- **Couples (step 1 of the couples plan, 2026-11-29)**: `partnerReply` in `beat-controller.ts` runs
+  before the other overrides. "I need to ask my wife / check with my partner / my husband makes the
+  decisions" (`PARTNER_ASK_RE`, `PARTNER_DECIDES_RE`) -> `SPOUSE_LINE`; the answer is handled (here ->
+  `PARTNER_PRESENT_LINE`, away -> `PARTNER_AWAY_LINE`, at the price `PARTNER_AWAY_PRICE_LINE`), then the
+  question pending before the spouse question (`state.partner.before`). The partner's view or
+  disagreement -> `COUPLE_NEUTRAL_LINE`, never a price drop on its own. Lines PENDING TXM.
+  `src/lib/couple.test.ts`. Not yet: telling two voices apart (Deepgram diarization), the partner's
+  own recording consent (needs TXM/legal), couples in logs and the simulator.
 - **Reliability (Phase 5)**: the call screen warns "Max can't hear you" when no customer speech
   arrives `NO_CUSTOMER_AUDIO_MS` (25 s) after connecting (the 0-turn calls). The call-log send
   (`call-log-webhook.ts`) fits Vercel's 60 s limit: AI review up to 22 s, Make gets the rest of
