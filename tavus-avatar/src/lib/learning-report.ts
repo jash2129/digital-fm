@@ -4,6 +4,7 @@ import { listCallLogs, loadCallLog, type StoredCallLog } from "./call-log-store"
 import { UNKNOWN_QUESTION_LINE } from "./max-lines";
 import { adjustSetting, loadSettings, type SettingChange } from "./learned-settings";
 import { upstashEnabled, upstashPipeline } from "./upstash";
+import { coupleStats } from "./couple-stats";
 
 // -----------------------------------------------------------------------------
 // NIGHTLY LEARNING REPORT (Phase 6, 2026-11-24). Reads the calls since the last run and turns what
@@ -29,6 +30,8 @@ export interface CallSummary {
   cutOffs: number;
   avgLatencyMs: number | null;
   coachingNotes: number;
+  /** people on the call (2 = a partner joined) */
+  people: number;
 }
 
 export interface LearningReport {
@@ -44,6 +47,9 @@ export interface LearningReport {
     bargeIns: number;
     avgLatencyMs: number | null;
     p90LatencyMs: number | null;
+    /** calls with a partner on the call, and how many of those finished the script */
+    coupleCalls: number;
+    coupleCompleted: number;
   };
   /** per beat: repeat requests, confusion, unclear words, unanswered questions, calls that stopped there */
   byBeat: Record<number, { repeats: number; confusion: number; unclear: number; unanswered: number; endedHere: number }>;
@@ -115,6 +121,7 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
       cutOffs,
       avgLatencyMs: callLatencies.length ? Math.round(callLatencies.reduce((a, b) => a + b, 0) / callLatencies.length) : null,
       coachingNotes: (log.trainerFeedback ?? []).length,
+      people: coupleStats(log).people,
     });
   }
 
@@ -129,6 +136,8 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
     bargeIns: real.reduce((a, c) => a + c.bargeIns, 0),
     avgLatencyMs: sorted.length ? Math.round(sorted.reduce((a, b) => a + b, 0) / sorted.length) : null,
     p90LatencyMs: pct(sorted, 0.9),
+    coupleCalls: real.filter((c) => c.people >= 2).length,
+    coupleCompleted: real.filter((c) => c.people >= 2 && c.completed).length,
   };
 
   const findings: string[] = [];
@@ -141,6 +150,7 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
   for (const r of stops.slice(0, 2)) findings.push(`${r.endedHere} call(s) stopped at Beat ${r.beat}.`);
   if (real.length && totals.cutOffs / real.length >= CUTOFF_RATE_ACTION) findings.push(`Max cut customers off mid-sentence ${totals.cutOffs} time(s) in ${real.length} call(s).`);
   if (totals.p90LatencyMs && totals.p90LatencyMs > 3000) findings.push(`Slow replies: 1 in 10 took over ${(totals.p90LatencyMs / 1000).toFixed(1)} s.`);
+  if (totals.coupleCalls) findings.push(`${totals.coupleCalls} call(s) had a partner on the call; ${totals.coupleCompleted} of them finished the script.`);
   if (totals.zeroTurnCalls) findings.push(`${totals.zeroTurnCalls} call(s) had no customer turns (connection or microphone).`);
   const notApplied = coaching.filter((c) => c.notApplied);
   if (notApplied.length) findings.push(`${notApplied.length} coaching note(s) could not be applied automatically; see the coaching list.`);

@@ -45,6 +45,8 @@ const arg = (name: string) => {
 const MAX_TURNS = 45;
 
 interface Persona {
+  /** two people: lines tagged [BUYER] / [PARTNER] */
+  couple?: boolean;
   id: string;
   name: string;
   behaviour: string;
@@ -71,6 +73,13 @@ function loadEnvLocal() {
     const m = line.match(/^([A-Z_0-9]+)=(.*)$/);
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
   }
+}
+
+/** "[PARTNER] Hi there…" -> who spoke and the words (couple personas); untagged lines are the buyer's */
+function splitSpeaker(line: string): { who: "buyer" | "partner"; text: string } {
+  const m = line.match(/^\s*\[(BUYER|PARTNER)\]\s*:?\s*/i);
+  if (!m) return { who: "buyer", text: line.trim() };
+  return { who: m[1].toUpperCase() === "PARTNER" ? "partner" : "buyer", text: line.slice(m[0].length).trim() };
 }
 
 function customerSystemPrompt(p: Persona): string {
@@ -135,6 +144,7 @@ async function simulateCall(persona: Persona, n: number, noise: number, review: 
   let glitched = 0;
   let endedBy: SimCall["endedBy"] = "turn limit";
   let lastMax = STEP_0_GREETING;
+  const whoSaid: Array<"buyer" | "partner"> = [];
 
   for (let i = 0; i < MAX_TURNS; i++) {
     let said = await chat(history, 0.8);
@@ -143,6 +153,10 @@ async function simulateCall(persona: Persona, n: number, noise: number, review: 
       break;
     }
     history.push({ role: "assistant", content: said });
+    // Couple personas tag each line; Max gets the words and Deepgram-style speaker counts (0 buyer, 1 partner)
+    const spoken = splitSpeaker(said);
+    said = spoken.text;
+    if (!said) continue;
     if (Math.random() < noise) {
       said = glitch(said, lastMax);
       glitched++;
@@ -150,13 +164,16 @@ async function simulateCall(persona: Persona, n: number, noise: number, review: 
     // When Max could start speaking: the streamed first sentences, or the whole reply
     const tTurn = Date.now();
     let firstMs: number | undefined;
-    const d = await bc.processControllerTurn(id, said, DEFAULT_DEAL_CONFIG, undefined, {
+    // The live entry point (processClientTurn), so voices are tracked as in a real call
+    const d = await bc.processClientTurn(id, said, i + 1, DEFAULT_DEAL_CONFIG, {
       onEarly: () => {
         firstMs = Date.now() - tTurn;
       },
+      speakers: persona.couple ? [{ speaker: spoken.who === "partner" ? 1 : 0, words: said.split(/\s+/).filter(Boolean).length }] : undefined,
     });
     const totalMs = Date.now() - tTurn;
     turns.push({ customer: said, max: d.textToSpeak, beat: d.beatId });
+    if (persona.couple) whoSaid.push(spoken.who);
     understanding.push({
       by: d.metrics?.understanding ?? "-",
       reason: d.metrics?.aiReason,
@@ -182,8 +199,8 @@ async function simulateCall(persona: Persona, n: number, noise: number, review: 
 
   const transcript = [
     { role: "assistant", text: STEP_0_GREETING, timestamp: "" },
-    ...turns.flatMap((t) => [
-      { role: "user", text: t.customer, timestamp: "" },
+    ...turns.flatMap((t, i) => [
+      { role: "user", text: whoSaid[i] === "partner" ? `(partner) ${t.customer}` : t.customer, timestamp: "" },
       { role: "assistant", text: t.max, timestamp: "" },
     ]),
   ];

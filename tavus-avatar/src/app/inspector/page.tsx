@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { CallExperienceAnalysis, TimelineBlock, ExperienceFlaw } from "@/lib/call-experience-analyzer";
 import type { TurnTimingLog } from "@/lib/heygen-logger";
+import { coupleStats, PERSON_MIN_WORDS } from "@/lib/couple-stats";
 
 type SessionSummary = {
   sessionId: string;
@@ -661,6 +662,12 @@ export default function CallInspectorPage() {
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
                   ⚡ Turn Latency Breakdown ({turnTimings.length} turns)
+                  {(() => {
+                    const cs = coupleStats({ transcript: [], timingLogs: turnTimings, turnLogs: [] });
+                    return cs.voices && cs.voices >= 2 ? (
+                      <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-pink-500/20 text-pink-300 border border-pink-500/30">{cs.voices} people on the call</span>
+                    ) : null;
+                  })()}
                 </h2>
                 <p className="text-xs text-slate-400">
                   Total = from the END of the customer&apos;s speech to Max&apos;s first audio. The timeline&apos;s &quot;User
@@ -683,6 +690,7 @@ export default function CallInspectorPage() {
                       <tr>
                         <th className="p-3">Turn</th>
                         <th className="p-3">Customer said</th>
+                        <th className="p-3" title="Who said this turn's words (Deepgram speaker detection). P1 = the first voice in the call (the buyer)">Who</th>
                         <th className="p-3">Intent</th>
                         <th className="p-3">Beat</th>
                         <th className="p-3 text-right">Classifier</th>
@@ -708,6 +716,22 @@ export default function CallInspectorPage() {
                           <tr key={t.turnId} className="hover:bg-slate-800/40 cursor-pointer transition" onClick={() => seekToSecond(atSec)}>
                             <td className="p-3 font-bold text-blue-400">T{t.turnId}</td>
                             <td className="p-3 text-slate-300 font-sans max-w-xs truncate" title={t.userInput}>{t.userInput}</td>
+                            <td className="p-3 whitespace-nowrap">
+                              {(() => {
+                                const sp = t.speakers ?? [];
+                                if (!sp.length) return <span className="text-slate-500">-</span>;
+                                const first = turnTimings.find((x) => x.speakers?.length)?.speakers?.slice().sort((a, b) => b.words - a.words)[0]?.speaker;
+                                return sp.map((s) => (
+                                  <span
+                                    key={s.speaker}
+                                    title={`${s.words} words`}
+                                    className={`mr-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${s.speaker === first ? "bg-slate-700 text-slate-200" : s.words >= PERSON_MIN_WORDS ? "bg-pink-500/20 text-pink-300 border border-pink-500/30" : "bg-slate-800 text-slate-400"}`}
+                                  >
+                                    P{s.speaker + 1} {s.words}w
+                                  </span>
+                                ));
+                              })()}
+                            </td>
                             <td className="p-3 text-slate-300">{c?.intent ?? "-"}</td>
                             <td className="p-3 text-slate-300">{c ? `${c.beatBefore} → ${c.beatAfter}` : "-"}</td>
                             <td className="p-3 text-right text-slate-300">{c ? `${c.classifierMs} ms` : "-"}</td>

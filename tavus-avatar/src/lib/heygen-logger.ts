@@ -33,6 +33,8 @@ export type ControllerTurnMetrics = {
 
 export type TurnTimingLog = {
   turnId: number;
+  /** words per speaker in this turn (Deepgram speaker detection; couples) */
+  speakers?: Array<{ speaker: number; words: number }>;
   /** The recognizer that heard this turn ("deepgram" or "webspeech"), and why Deepgram fell back */
   sttEngine?: string;
   sttFallbackReason?: string;

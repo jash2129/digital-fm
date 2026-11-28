@@ -7,6 +7,7 @@
  * Pure: works on turns (what the customer said, what Max said, the beat after) only.
  */
 import { isPlainNo } from "./beat-controller";
+import { PARTNER_JOINED_LINE, PARTNER_PRESENT_LINE, SPOUSE_LINE } from "./max-lines";
 
 export interface ScoredTurn {
   customer: string;
@@ -186,6 +187,23 @@ export function scoreCall(turns: ScoredTurn[]): Scorecard {
       if (!detail && run >= 6 && turns[i].beat >= 1 && turns[i].beat < 25) detail = `${run} turns on Beat ${turns[i].beat}`;
     }
     checks.push({ id: "not_stuck", label: "Never stuck on one beat", severity: "soft", pass: !detail, detail });
+  }
+
+  // 7. Couples: the partner is welcomed at most once, and "Is your spouse here?" is never asked twice in a row
+  {
+    const welcomes = turns.filter((t) => t.max.includes(PARTNER_JOINED_LINE) || t.max.includes(PARTNER_PRESENT_LINE)).length;
+    checks.push({
+      id: "partner_welcomed_once",
+      label: "Partner welcomed at most once",
+      severity: "hard",
+      pass: welcomes <= 1,
+      detail: welcomes > 1 ? `welcomed ${welcomes} times` : undefined,
+    });
+    let detail: string | undefined;
+    for (let i = 1; i < turns.length; i++) {
+      if (!detail && turns[i].max.includes(SPOUSE_LINE) && turns[i - 1].max.includes(SPOUSE_LINE)) detail = `asked twice in a row at Beat ${turns[i].beat}`;
+    }
+    checks.push({ id: "spouse_question_once", label: "Never asks 'is your spouse here?' twice in a row", severity: "soft", pass: !detail, detail });
   }
 
   const failed = checks.filter((c) => !c.pass).length;

@@ -1,4 +1,5 @@
 import "server-only";
+import { coupleStats } from "./couple-stats";
 
 import { activeStates, type CallState } from "./beat-controller";
 import { getHeygenAudio, type HeygenCallLog } from "./heygen-logger";
@@ -58,6 +59,10 @@ export interface CallLogPayload extends PostCallAnalysis {
   interruptions: number;
   echoDrops: number;
   unknownReplies: number;
+  /** people on the call (2 when a partner joined); add a "People on the call" column in Make */
+  peopleOnCall: number;
+  /** "yes" when Max welcomed a partner */
+  partnerJoined: "yes" | "no";
   transcriptText: string;
   inspectorUrl: string;
   recordingBase64: string;
@@ -84,6 +89,7 @@ export function buildCallLogPayload(
     analysis?: PostCallAnalysis;
   }
 ): CallLogPayload {
+  const couple = coupleStats(log);
   const transcript = log.transcript ?? [];
   const latencies = (log.timingLogs ?? [])
     .map((t: { stageMs?: { total?: number }; gaps?: { total_latency_ms?: number } }) => t.stageMs?.total ?? t.gaps?.total_latency_ms)
@@ -119,6 +125,8 @@ export function buildCallLogPayload(
       (e: { event?: string; reason?: string }) => e.event === "transcript_dropped" && (e.reason === "avatar_echo" || e.reason === "echo_fragment")
     ).length,
     unknownReplies: transcript.filter((t) => t.role !== "user" && t.text?.includes(UNKNOWN_QUESTION_LINE)).length,
+    peopleOnCall: couple.people,
+    partnerJoined: couple.partnerJoined ? "yes" : "no",
     transcriptText,
     inspectorUrl: `${opts.origin}/inspector?session=${encodeURIComponent(log.sessionId)}`,
     recordingBase64: recording ? recording.toString("base64") : "",
