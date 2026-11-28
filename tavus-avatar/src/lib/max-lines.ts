@@ -224,6 +224,8 @@ export const PARTNER_AWAY_LINE = "No problem. Let me go over everything so you h
 export const PARTNER_AWAY_PRICE_LINE = "No problem at all. Take the time you need to talk it over with them.";
 export const PARTNER_TALK_LINE = "Of course, take a moment to talk it over together. I'm happy to answer any questions you both have.";
 export const COUPLE_NEUTRAL_LINE = "Totally fair. Let's focus on what matters most to you both.";
+// A second voice joined the call (speaker detection): said once, before Max's reply
+export const PARTNER_JOINED_LINE = "Oh, hi there, nice to meet you! I'll walk you both through everything.";
 
 // Spoken when customer asks about cancellation or selling the car early
 // Status: PENDING TXM

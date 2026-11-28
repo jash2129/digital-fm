@@ -69,6 +69,7 @@ import {
   PARTNER_AWAY_PRICE_LINE,
   PARTNER_TALK_LINE,
   COUPLE_NEUTRAL_LINE,
+  PARTNER_JOINED_LINE,
   CANCELLATION_LINE,
   VEHICLE_DISCREPANCY_LINE,
   MANUFACTURER_VS_DEALER_LINE,
@@ -240,7 +241,16 @@ export interface CallState {
    * A partner (spouse, fiance, …) in the deal: `asked` = Max just asked "Is your spouse here?",
    * `present` = their answer, `mentioned` = the partner came up in this call (partnerReply)
    */
-  partner?: { asked?: boolean; present?: boolean; mentioned?: boolean; before?: { spoken: string; question?: string; questionBeat?: number } };
+  partner?: {
+    asked?: boolean;
+    present?: boolean;
+    mentioned?: boolean;
+    /** Max already welcomed the partner (PARTNER_PRESENT_LINE or PARTNER_JOINED_LINE) */
+    welcomed?: boolean;
+    before?: { spoken: string; question?: string; questionBeat?: number };
+  };
+  /** Voices heard (Deepgram speaker numbers): the first is the buyer; a second one is the partner */
+  voices?: { first?: number; second?: number; seen: number[]; greetPending?: boolean };
 }
 
 export function splitIntoSentences(text: string): string[] {
@@ -512,6 +522,7 @@ export function partnerReply(transcript: string, state: CallState, intent: strin
     if (PARTNER_HERE_RE.test(n) && !/\b(?:not|no|nope)\b/.test(n)) {
       p.present = true;
       p.mentioned = true;
+      p.welcomed = true;
       return resume(PARTNER_PRESENT_LINE);
     }
     if (PARTNER_AWAY_RE.test(n)) {
@@ -538,6 +549,41 @@ export function partnerReply(transcript: string, state: CallState, intent: strin
     return { text: SPOUSE_LINE, beatType: "wait" };
   }
   return null;
+}
+
+/** A second voice needs a real sentence before Max decides someone else is there (diarization can flap) */
+export const SECOND_VOICE_MIN_WORDS = 4;
+
+/** Records who spoke this turn; a second voice with a real sentence marks the partner as joined */
+export function noteVoices(state: CallState, speakers: Array<{ speaker: number; words: number }> | undefined): void {
+  const said = (speakers ?? []).filter((s) => s.words > 0).sort((a, b) => b.words - a.words);
+  if (!said.length) return;
+  const v = (state.voices ??= { seen: [] });
+  if (v.first === undefined) v.first = said[0].speaker;
+  for (const s of said) if (!v.seen.includes(s.speaker)) v.seen.push(s.speaker);
+  const other = said.find((s) => s.speaker !== v.first && s.words >= SECOND_VOICE_MIN_WORDS);
+  if (other && v.second === undefined) {
+    v.second = other.speaker;
+    v.greetPending = !state.partner?.welcomed;
+    console.log(JSON.stringify({ event: "second_voice", beat: state.current_beat, speaker: other.speaker, words: other.words }));
+  }
+}
+
+/** Max's reply with the one-time welcome for a second voice, when one is due and the reply can carry it */
+export function welcomeSecondVoice(decision: ControllerDecision): void {
+  const st = decision.state;
+  const v = st.voices;
+  if (!v?.greetPending) return;
+  if (st.partner?.welcomed) {
+    v.greetPending = false;
+    return;
+  }
+  // Not on a silent turn, a coaching note, a closed call, or after part of the reply was already spoken
+  if (st.is_stopped || st.coaching || !decision.textToSpeak.trim() || decision.intent === "coach_feedback" || decision.earlyText) return;
+  retext(decision, `${PARTNER_JOINED_LINE} ${decision.textToSpeak}`);
+  v.greetPending = false;
+  st.partner = { ...(st.partner ?? {}), present: true, mentioned: true, welcomed: true };
+  decision.partnerJoined = true;
 }
 
 // Intents a partner turn may be mistaken for (never a goodbye, a recording objection or coaching)
@@ -680,6 +726,8 @@ export interface ControllerDecision {
   isScriptComplete?: boolean;
   /** Streaming: the first sentences already sent for speaking; textToSpeak always starts with them */
   earlyText?: string;
+  /** Max welcomed a second voice in this reply (couples, speaker detection) */
+  partnerJoined?: boolean;
   metrics?: TurnMetrics & { controllerMs: number; intent: string; beatBefore: number; beatAfter: number };
 }
 
@@ -749,6 +797,8 @@ export async function processClientTurn(
   const state = getOrCreateCallState(sessionId, dealConfig);
   // A new turn implies the previous reply was not rolled back in time: keep it
   pendingCommits.delete(sessionId);
+  // Who spoke (couples): noted before anything else, so a resumed line still counts the voice
+  if (state.interrupted) noteVoices(state, opts.speakers);
 
   const pending = state.interrupted;
   if (pending) {
@@ -788,8 +838,10 @@ export async function processClientTurn(
     // Anything else is answered against the rolled-back state (the question they did hear)
   }
 
+  noteVoices(state, opts.speakers);
   const before = cloneState(state);
   const decision = await processControllerTurn(sessionId, customerTranscript, dealConfig, undefined, opts);
+  welcomeSecondVoice(decision);
   pendingCommits.set(sessionId, { turnId, before, after: cloneState(state), text: decision.textToSpeak, toolCalls: decision.toolCalls });
   return decision;
 }
@@ -3208,6 +3260,8 @@ export interface TurnOptions {
    * "adds nothing new" checks, so the avatar can start speaking. The decision's text starts with them.
    */
   onEarly?: (text: string) => void;
+  /** Words per speaker in this turn (Deepgram speaker detection), for couples on the call */
+  speakers?: Array<{ speaker: number; words: number }>;
 }
 
 export async function processControllerTurn(

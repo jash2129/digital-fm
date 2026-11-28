@@ -77,6 +77,9 @@ export const DEEPGRAM_LISTEN_URL =
     ["endpointing", "300"],
     ["utterance_end_ms", "1000"],
     ["vad_events", "true"],
+    // Who is speaking (couples on the call, 2026-11-29): each word gets a speaker number.
+    // NEXT_PUBLIC_STT_DIARIZE=off turns it off (built into the client bundle)
+    ...(process.env.NEXT_PUBLIC_STT_DIARIZE === "off" ? [] : [["diarize", "true"] as [string, string]]),
     ...STT_KEYTERMS.map((t): [string, string] => ["keyterm", t]),
   ]).toString();
 
@@ -122,7 +125,18 @@ type Deps = {
   log: (message: string, detail?: unknown) => void;
   /** Deepgram could not be used and the browser recognizer took over (or none was available) */
   onFallback?: (reason: string) => void;
+  /** Per final result: how many words each speaker said (speaker detection) */
+  onSpeakers?: (counts: SpeakerCount[]) => void;
 };
+
+export type SpeakerCount = { speaker: number; words: number };
+
+/** Words per speaker in one Deepgram result (words without a speaker are left out) */
+export function speakerCounts(words: Array<{ speaker?: number }> | undefined): SpeakerCount[] {
+  const m = new Map<number, number>();
+  for (const w of words ?? []) if (typeof w.speaker === "number") m.set(w.speaker, (m.get(w.speaker) ?? 0) + 1);
+  return [...m].map(([speaker, n]) => ({ speaker, words: n }));
+}
 
 /** The one JSON line logged when a call falls back from Deepgram: never a silent fallback */
 export function sttFallbackLogLine(reason: string, fallbackAvailable: boolean): string {
@@ -210,7 +224,7 @@ export class DeepgramRecognizer implements RecognizerLike {
     };
 
     ws.onmessage = (msg) => {
-      let data: { type?: string; is_final?: boolean; channel?: { alternatives?: Array<{ transcript?: string }> } };
+      let data: { type?: string; is_final?: boolean; channel?: { alternatives?: Array<{ transcript?: string; words?: Array<{ speaker?: number }> }> } };
       try {
         data = JSON.parse(String(msg.data));
       } catch {
@@ -218,7 +232,12 @@ export class DeepgramRecognizer implements RecognizerLike {
       }
       if (data.type === "SpeechStarted") this.onspeechstart?.();
       else if (data.type === "Results") {
-        const event = this.assembler.add(data.channel?.alternatives?.[0]?.transcript ?? "", Boolean(data.is_final));
+        const alt = data.channel?.alternatives?.[0];
+        const event = this.assembler.add(alt?.transcript ?? "", Boolean(data.is_final));
+        if (data.is_final && alt?.transcript?.trim()) {
+          const counts = speakerCounts(alt.words);
+          if (counts.length) this.deps.onSpeakers?.(counts);
+        }
         if (event) this.onresult?.(event);
       }
     };

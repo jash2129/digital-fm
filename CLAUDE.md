@@ -169,8 +169,17 @@ project planning thread, not in this repo. Below is what's actually landed in co
   `PARTNER_PRESENT_LINE`, away -> `PARTNER_AWAY_LINE`, at the price `PARTNER_AWAY_PRICE_LINE`), then the
   question pending before the spouse question (`state.partner.before`). The partner's view or
   disagreement -> `COUPLE_NEUTRAL_LINE`, never a price drop on its own. Lines PENDING TXM.
-  `src/lib/couple.test.ts`. Not yet: telling two voices apart (Deepgram diarization), the partner's
-  own recording consent (needs TXM/legal), couples in logs and the simulator.
+  `src/lib/couple.test.ts`.
+  Step 2, two voices: Deepgram `diarize=true` (`NEXT_PUBLIC_STT_DIARIZE=off` turns it off; rebuild).
+  `DeepgramRecognizer` reports words per speaker (`speakerCounts`); the call screen sends them as
+  `speakers` with each turn; `noteVoices` takes the first voice as the buyer, and a second voice with
+  `SECOND_VOICE_MIN_WORDS` (4)+ words is the partner: `welcomeSecondVoice` puts `PARTNER_JOINED_LINE`
+  before Max's next real reply, once (not if already welcomed via `PARTNER_PRESENT_LINE`; not on a
+  silent turn or after a streamed first part). Turn logs carry `speakers` / `partnerJoined`. Verified
+  2026-11-29 with two ElevenLabs voices streamed to Deepgram: every word labelled correctly; not yet
+  tried with two real people on one mic. `src/lib/two-voices.test.ts`. Not yet: the partner's own
+  recording consent (needs TXM/legal), "two of you at once" handling, couples in the Inspector/sheet
+  and the simulator.
 - **Reliability (Phase 5)**: the call screen warns "Max can't hear you" when no customer speech
   arrives `NO_CUSTOMER_AUDIO_MS` (25 s) after connecting (the 0-turn calls). The call-log send
   (`call-log-webhook.ts`) fits Vercel's 60 s limit: AI review up to 22 s, Make gets the rest of

@@ -22,6 +22,7 @@ function replyBody(decision: ControllerDecision, clientBeatId: unknown, routeSta
     metrics: decision.metrics,
     timing: { routeStart, routeEnd: Date.now() },
     trainerFeedback: decision.state.trainer_feedback,
+    partnerJoined: Boolean(decision.partnerJoined),
     // Timing Max learned from coaching and from all calls (learned-settings.ts); the call screen uses it
     learnedSettings: settingsForClient(),
   };
@@ -50,6 +51,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, routeMs: Date.now() - routeStart, streaming: streamingEnabled(), learnedSettings: settingsForClient() });
     }
     const { messages = [], sessionId = "live_session", dealConfig = DEFAULT_DEAL_CONFIG, clientBeatId, turnId = 0 } = body;
+    // Words per speaker in this turn (Deepgram speaker detection), from the call screen
+    const speakers = Array.isArray(body.speakers)
+      ? (body.speakers as Array<{ speaker?: unknown; words?: unknown }>)
+          .slice(0, 6)
+          .map((s) => ({ speaker: Number(s.speaker), words: Number(s.words) }))
+          .filter((s) => Number.isFinite(s.speaker) && Number.isFinite(s.words) && s.words > 0)
+      : undefined;
 
     // Serverless hosts: this call's state comes from the shared store and goes back after the turn
     // (a no-op on one long-running server, see session-store.ts)
@@ -86,6 +94,7 @@ export async function POST(request: Request) {
           try {
             const decision = await processClientTurn(sessionId, latestUserMessage, Number(turnId), dealConfig, {
               onEarly: (text) => send({ type: "early", text, at: Date.now() - routeStart }),
+              speakers,
             });
             await saveSession(sessionId);
             console.log(`[api/chat/grok] Decision -> Beat ${decision.beatId} (${decision.beatType}), Intent: ${decision.intent}${decision.earlyText ? " (streamed)" : ""}`);
@@ -103,7 +112,7 @@ export async function POST(request: Request) {
     }
 
     // Execute verbatim Beat Controller (LLM only classifies intent, words come strictly from script & max-lines)
-    const decision = await processClientTurn(sessionId, latestUserMessage, Number(turnId), dealConfig);
+    const decision = await processClientTurn(sessionId, latestUserMessage, Number(turnId), dealConfig, { speakers });
     await saveSession(sessionId);
 
     console.log(

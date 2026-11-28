@@ -179,6 +179,8 @@ export function LiveAvatarDemo() {
   const learnedRef = useRef<{ endOfTurnExtraMs: number; continuePauseMs: number }>({ endOfTurnExtraMs: 0, continuePauseMs: CONTINUE_PAUSE_MS });
   // In-call adaptation: extra wait for this customer after Max cut them off (turn-taking.ts isCutOff)
   const inCallExtraMsRef = useRef(0);
+  // Words per speaker since the last turn was sent (Deepgram speaker detection; couples on the call)
+  const turnSpeakersRef = useRef<Map<number, number>>(new Map());
   const currentTurnTimingRef = useRef<{
     turnId: number;
     userInput: string;
@@ -597,6 +599,10 @@ export function LiveAvatarDemo() {
 
       try {
         const beatBefore = currentBeat.id;
+        // Who said this turn's words (speaker detection); the next turn starts counting afresh
+        const speakers = [...turnSpeakersRef.current].map(([speaker, words]) => ({ speaker, words }));
+        turnSpeakersRef.current = new Map();
+        if (currentTurnTimingRef.current) (currentTurnTimingRef.current as Record<string, unknown>).speakers = speakers;
         // A rollback for the line just interrupted must land before this turn is processed
         await commitInFlightRef.current;
         if (currentTurnTimingRef.current) currentTurnTimingRef.current.chat_request_sent = Date.now();
@@ -608,6 +614,7 @@ export function LiveAvatarDemo() {
             sessionId: sessionIdRef.current || sessionId || "live_session",
             clientBeatId: beatBefore,
             turnId: meta.turnId,
+            speakers,
             // The server streams only when MAX_STREAM=on; otherwise it answers as before
             stream: true,
           }),
@@ -683,6 +690,8 @@ export function LiveAvatarDemo() {
         const turnLog = {
           ts: new Date().toISOString(),
           rawTranscript: userInput,
+          speakers: (currentTurnTimingRef.current as Record<string, unknown> | null)?.speakers,
+          partnerJoined: data.intent === "partner_joined" || Boolean(data.partnerJoined),
           avatarSpeaking: isAvatarSpeakingRef.current,
           intent: data.intent || "unknown",
           beatBefore,
@@ -960,6 +969,9 @@ export function LiveAvatarDemo() {
             getStream: () => localStreamRef.current,
             fallback: makeBrowserRecognizer,
             log: (message) => logTurnEvent({ ts: new Date().toISOString(), event: "stt", reason: message }),
+            onSpeakers: (counts) => {
+              for (const c of counts) turnSpeakersRef.current.set(c.speaker, (turnSpeakersRef.current.get(c.speaker) ?? 0) + c.words);
+            },
             onFallback: (reason) => {
               sttFallbackReasonRef.current = reason;
               setSttFallbackReason(reason);

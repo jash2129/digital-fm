@@ -122,6 +122,10 @@ export type HeygenCallLog = {
   turnLogs?: Array<{
     ts: string;
     rawTranscript: string;
+    /** words per speaker in this turn (Deepgram speaker detection) */
+    speakers?: Array<{ speaker: number; words: number }>;
+    /** Max welcomed a second voice this turn */
+    partnerJoined?: boolean;
     avatarSpeaking: boolean;
     intent: string;
     beatBefore: number;
