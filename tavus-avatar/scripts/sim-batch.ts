@@ -76,10 +76,31 @@ function loadEnvLocal() {
 }
 
 /** "[PARTNER] Hi there…" -> who spoke and the words (couple personas); untagged lines are the buyer's */
-function splitSpeaker(line: string): { who: "buyer" | "partner"; text: string } {
-  const m = line.match(/^\s*\[(BUYER|PARTNER)\]\s*:?\s*/i);
-  if (!m) return { who: "buyer", text: line.trim() };
-  return { who: m[1].toUpperCase() === "PARTNER" ? "partner" : "buyer", text: line.slice(m[0].length).trim() };
+function splitSpeaker(line: string): { who: "buyer" | "partner"; text: string; speakers: Array<{ speaker: number; words: number }> } {
+  // One reply can hold both people ("[BUYER] … [PARTNER] …"): Max hears all the words as one turn, as
+  // Deepgram would send them, with words counted per speaker (0 buyer, 1 partner)
+  const parts: Array<{ who: "buyer" | "partner"; text: string }> = [];
+  const re = /\[(BUYER|PARTNER)\]\s*:?\s*/gi;
+  let m: RegExpExecArray | null;
+  let lastWho: "buyer" | "partner" = "buyer";
+  let lastEnd = 0;
+  while ((m = re.exec(line))) {
+    const before = line.slice(lastEnd, m.index).trim();
+    if (before) parts.push({ who: lastWho, text: before });
+    lastWho = m[1].toUpperCase() === "PARTNER" ? "partner" : "buyer";
+    lastEnd = m.index + m[0].length;
+  }
+  const rest = line.slice(lastEnd).trim();
+  if (rest) parts.push({ who: lastWho, text: rest });
+  const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  const count = new Map<number, number>();
+  for (const p of parts) count.set(p.who === "partner" ? 1 : 0, (count.get(p.who === "partner" ? 1 : 0) ?? 0) + words(p.text));
+  const partnerWords = count.get(1) ?? 0;
+  return {
+    who: partnerWords > (count.get(0) ?? 0) ? "partner" : "buyer",
+    text: parts.map((p) => p.text).join(" ").replace(/\s+/g, " ").trim(),
+    speakers: [...count].map(([speaker, n]) => ({ speaker, words: n })),
+  };
 }
 
 function customerSystemPrompt(p: Persona): string {
@@ -169,7 +190,7 @@ async function simulateCall(persona: Persona, n: number, noise: number, review: 
       onEarly: () => {
         firstMs = Date.now() - tTurn;
       },
-      speakers: persona.couple ? [{ speaker: spoken.who === "partner" ? 1 : 0, words: said.split(/\s+/).filter(Boolean).length }] : undefined,
+      speakers: persona.couple ? spoken.speakers : undefined,
     });
     const totalMs = Date.now() - tTurn;
     turns.push({ customer: said, max: d.textToSpeak, beat: d.beatId });

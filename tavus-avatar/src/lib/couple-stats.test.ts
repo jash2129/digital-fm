@@ -5,7 +5,7 @@ import { PARTNER_JOINED_LINE, PARTNER_PRESENT_LINE, SPOUSE_LINE } from "./max-li
 describe("coupleStats", () => {
   it("one speaker: 1 person, partnerJoined = false", () => {
     const res = coupleStats({
-      transcript: [{ role: "assistant", text: "Hello" }, { role: "user", text: "Hi there" }],
+      transcript: [{ role: "assistant", text: "Hello", timestamp: "" }, { role: "user", text: "Hi there", timestamp: "" }],
       timingLogs: [{ turnId: 1, speakers: [{ speaker: 0, words: 10 }] } as any],
       turnLogs: [],
     });
@@ -20,8 +20,8 @@ describe("coupleStats", () => {
   it("two speakers each with >= 4 words: 2 people, partnerJoined = true when welcomed", () => {
     const res = coupleStats({
       transcript: [
-        { role: "assistant", text: `${PARTNER_JOINED_LINE} How can I help?` },
-        { role: "user", text: "We have a question" },
+        { role: "assistant", text: `${PARTNER_JOINED_LINE} How can I help?`, timestamp: "" },
+        { role: "user", text: "We have a question", timestamp: "" },
       ],
       timingLogs: [
         { turnId: 1, speakers: [{ speaker: 0, words: 15 }] } as any,
@@ -38,8 +38,8 @@ describe("coupleStats", () => {
   it("partner mentioned via SPOUSE_LINE but not present: partnerMentioned = true, partnerJoined = false", () => {
     const res = coupleStats({
       transcript: [
-        { role: "assistant", text: SPOUSE_LINE },
-        { role: "user", text: "No she is at home" },
+        { role: "assistant", text: SPOUSE_LINE, timestamp: "" },
+        { role: "user", text: "No she is at home", timestamp: "" },
       ],
       timingLogs: [{ turnId: 1, speakers: [{ speaker: 0, words: 12 }] } as any],
       turnLogs: [],
@@ -53,8 +53,8 @@ describe("coupleStats", () => {
   it("no speaker diarization (e.g. browser STT): falls back based on partner welcome", () => {
     const res = coupleStats({
       transcript: [
-        { role: "assistant", text: `${PARTNER_PRESENT_LINE} What questions do you have?` },
-        { role: "user", text: "We are both here" },
+        { role: "assistant", text: `${PARTNER_PRESENT_LINE} What questions do you have?`, timestamp: "" },
+        { role: "user", text: "We are both here", timestamp: "" },
       ],
       timingLogs: [],
       turnLogs: [],

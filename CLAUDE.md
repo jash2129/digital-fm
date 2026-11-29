@@ -177,9 +177,16 @@ project planning thread, not in this repo. Below is what's actually landed in co
   before Max's next real reply, once (not if already welcomed via `PARTNER_PRESENT_LINE`; not on a
   silent turn or after a streamed first part). Turn logs carry `speakers` / `partnerJoined`. Verified
   2026-11-29 with two ElevenLabs voices streamed to Deepgram: every word labelled correctly; not yet
-  tried with two real people on one mic. `src/lib/two-voices.test.ts`. Not yet: the partner's own
-  recording consent (needs TXM/legal), "two of you at once" handling, couples in the Inspector/sheet
-  and the simulator.
+  tried with two real people on one mic. `src/lib/two-voices.test.ts`.
+  Step 3, the partner's own recording consent: **decided not needed** (client, 2026-11-29). Max does
+  not re-ask consent when a partner joins; don't build it.
+  Step 4: `src/lib/couple-stats.ts` (`coupleStats`: voices, people, partnerJoined) feeds the Inspector
+  ("Who" column per turn, "N people on the call" badge), the sheet payload (`peopleOnCall`,
+  `partnerJoined`: needs a "People on the call" column mapped in Make), the nightly report
+  (`coupleCalls` / `coupleCompleted`) and two scorecard checks (partner welcomed at most once; never
+  "is your spouse here?" twice in a row). Simulator persona `couple_buyers` tags lines `[BUYER]` /
+  `[PARTNER]`; `sim-batch.ts` turns them into speaker counts and calls `processClientTurn`.
+  Not yet: "two of you at once" handling (wait for real two-person calls).
 - **Reliability (Phase 5)**: the call screen warns "Max can't hear you" when no customer speech
   arrives `NO_CUSTOMER_AUDIO_MS` (25 s) after connecting (the 0-turn calls). The call-log send
   (`call-log-webhook.ts`) fits Vercel's 60 s limit: AI review up to 22 s, Make gets the rest of

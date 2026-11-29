@@ -4694,8 +4694,11 @@ async function runControllerTurn(
       // Only a lower number or a push ("still too much", "lower") moves down the ladder.
       const currentOffer = CONCESSION_LADDER[currentStage] ?? 3.0;
       const namedPrice = parseNamedDailyPrice(customerTranscript);
+      // "We think four dollars a day is a bit high" named the price but refuses it: it was confirmed as a
+      // yes (couple simulation, 2026-11-29). Any sign of pushback means the price is not accepted.
       const isPushingLower =
-        /too much|too high|too expensive|still|lower|cheaper|\bless\b|come down|do better|can t|cant|can't|\bno\b/.test(norm);
+        /too much|too high|too expensive|still|lower|cheaper|\bless\b|come down|do better|can t|cant|can't|\bno\b/.test(norm) ||
+        /\b(?:high|higher|steep|pricey|expensive|costly|a lot|lot of money|over (?:my |our )?budget|out of (?:my |our )?budget|afford|dont want|don t want|do not want|wont pay|won t pay|not (?:sure|ready|worth|happy|comfortable|interested)|isnt worth|isn t worth|think about it|hmm)\b/.test(norm.replace(/['’]/g, ""));
       if (namedPrice !== null && namedPrice >= currentOffer && !isPushingLower && !isPriceRefusal(customerTranscript)) {
         state.no_count_in_a_row = 0;
         state.current_beat = 24;

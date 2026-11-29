@@ -105,3 +105,24 @@ describe("the partner's view and disagreement", () => {
     expect(d.state.concession_stage).toBe(2);
   });
 });
+
+describe("a named price with pushback is never an acceptance (couple simulation, 2026-11-29)", () => {
+  it("'four dollars a day is a bit high' drops one step, never 'so to confirm'", async () => {
+    for (const t of ["We think four dollars a day is a bit high.", "four dollars a day? we don't want to pay that much", "four dollars a day is out of our budget", "I'm not sure about four dollars a day"]) {
+      const { sid } = atBeat(22);
+      await say(sid, "How much is it?");
+      const d = await say(sid, t);
+      expect(d.textToSpeak, t).not.toMatch(/so to confirm/i);
+      expect(d.beatId, t).not.toBe(24);
+    }
+  });
+
+  it("a plain yes to the named price goes on as the script does (Beat 23), with no price drop", async () => {
+    const { sid, st } = atBeat(22);
+    await say(sid, "How much is it?");
+    const d = await say(sid, "Okay, four dollars a day works for us");
+    expect(d.beatId).toBe(23);
+    expect(st.concession_stage ?? 1).toBe(1);
+    expect(d.textToSpeak).not.toMatch(/three dollars/);
+  });
+});

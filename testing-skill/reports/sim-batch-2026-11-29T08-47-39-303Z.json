@@ -1,0 +1,751 @@
+[
+  {
+    "id": "sim-couple_buyers-2-mx1lilh9",
+    "persona": "couple_buyers",
+    "turns": [
+      {
+        "customer": "Yeah we can see and hear you just fine Max.",
+        "max": "Awesome, great to connect with you! First of all, congratulations on your new vehicle... How has your experience been with our team so far?",
+        "beat": 0
+      },
+      {
+        "customer": "Thanks Max, it's been really good so far everyone has been helpful.",
+        "max": "Awesome, so glad to hear that! Our team works really hard to take care of our customers. I'm Max, your finance manager, and I'll be handling your paperwork today. Before we begin, this conversation is being recorded, both audio and video. I also need to go over everything with you before you sign anything, so you know exactly what you're agreeing to. Is that okay?",
+        "beat": 1
+      },
+      {
+        "customer": "Hi Max. How much does it cost per month?",
+        "max": "Oh, hi there, nice to meet you! I'll walk you both through everything. I'm going to cover that in just a moment. First I see that you agreed to buy a new 2026 Mazda CX five. A few questions before I prepare the paperwork, have you got the chance to drive the vehicle that you are buying.",
+        "beat": 2
+      },
+      {
+        "customer": "Yeah we both drove it and really liked it.",
+        "max": "Awesome! When you came back from the test drive, the sales person did the walkaround and showed you all the features, bells, and whistles in the car.",
+        "beat": 3
+      },
+      {
+        "customer": "Yes he did, it was pretty thorough.",
+        "max": "Great. What's your understanding of the warranty that comes with the vehicle? Did the sales person go over everything with you?",
+        "beat": 4
+      },
+      {
+        "customer": "He mentioned it briefly but didn't really go into details. What's the factory warranty cover exactly?",
+        "max": "Allow me to go over it really quick to make sure that you understand everything. Also, if you have any questions, please do not hesitate to stop me and ask me. Mazda is like any other manufacturer when they build a vehicle they put warranty in it in your case you get two different warranty not one. The first warranty is three years thirty-six thousand mile Base limited warranty. The second is five years sixty thousand mile powertrain which is referring to the engine and the transmission, I'm sure you and I agree thats a very good complementary warranty from the manufacturer",
+        "beat": 6
+      },
+      {
+        "customer": "Yeah that sounds solid, thanks for explaining it.",
+        "max": "But what you do not know that this warranty is a defect only stated in the manual book of the vehicle in the glovebox page number four saying that this warranty from the manufacturer is against any thing that is misdesigned, misbuilt, or misinstalled.",
+        "beat": 7
+      },
+      {
+        "customer": "Okay got it, so it's only for manufacturing defects basically. Anything else we should know?",
+        "max": "Now there is another reason can cause any break down to the vehicle goes under wear and tear I'm sure you heard that phrase before. Three reasons usually cause the wear and tear. Climate, road conditions, and driving habits... especially here in Texas. Climate... can go over one hundred ten degrees in summer and get very cold in the winter and this can cause premature wear and tear on the vehicle and this have a huge impact on the sensor electronic technology engine transmission and cooling system and the AC and so many other parts of the car",
+        "beat": 8
+      },
+      {
+        "customer": "Yeah Texas weather is brutal on cars, that makes sense.",
+        "max": "Also Road conditions specially nowadays construction are everywhere and uneven service roads and potholes everywhere that can have big impact on the tires RIMS sensor electronic technology, engine transmission cooling system and tons of other parts on the vehicle",
+        "beat": 9
+      },
+      {
+        "customer": "Are the tires covered?",
+        "max": "And finally the Driving habits the way I drive the way you drive in fact the way everyone drives have a huge impact on the vehicle they are driving and those are the main three reasons can cause any break down to the vehicle ninety-five percent of the time when the vehicle break down it due to wear and tear",
+        "beat": 10
+      },
+      {
+        "customer": "I'm not sure we really need the maintenance plan.  \n[BUYER] I think it might still be worth it for the peace of mind.",
+        "max": "We also include for you the five years maintenance package that cover all your full synthetic oil change filters and tire rotation so instead you pay for a hundred twenty five dollar for every oil change plus twenty-nine dollars for filter plus a hundred fourty dollar for tire rotation every time you go to service your vehicle no say good buy to all that.",
+        "beat": 10
+      },
+      {
+        "customer": "That part sounds useful. How much is the whole protection package?",
+        "max": "Understood, let's go straight to the numbers. You can get everything I just mentioned for only four dollars a day a coffee a day and everything is covered in your vehicle not even that a coffee a day from starbucks is eight dollars and sixty cent for less than half a cup of a coffee a day you will get everything covered so you don't have to worry about paying anyone anything in the future",
+        "beat": 22
+      },
+      {
+        "customer": "I need to check with my wife.  \n[PARTNER] We're both here.",
+        "max": "Of course, take a moment to talk it over together. I'm happy to answer any questions you both have.",
+        "beat": 22
+      },
+      {
+        "customer": "We think four dollars a day is a bit high.  \n[PARTNER] Yeah we don't want to pay that much.",
+        "max": "Great, so to confirm, we're moving forward with full vehicle protection for four dollars a day on your 2026 Mazda CX five... Are you ready to finalize?",
+        "beat": 24
+      },
+      {
+        "customer": "No that's still too much for us.  \n[PARTNER] We can't do four dollars a day.",
+        "max": "I understand. While four dollars is our standard rate, the best I can offer directly is three dollars and fifty cents a day. Which two coverages are most important to you?",
+        "beat": 23
+      },
+      {
+        "customer": "Three fifty a day is better, but we're still not sure.  \n[PARTNER] Can we do it for three dollars a day?",
+        "max": "I want to make sure you get the right coverage. I can bring that down to three dollars and twenty-five cents a day. Does that sound fair?",
+        "beat": 23
+      },
+      {
+        "customer": "Three twenty-five still feels high.  \n[PARTNER] Yeah we were thinking more like two fifty.",
+        "max": "Three dollars a day is our absolute hard floor for full vehicle protection — at less than the cost of a cup of coffee, it's the strongest coverage we offer. Let's get you locked in.",
+        "beat": 23
+      },
+      {
+        "customer": "Okay three dollars a day works for us.  \n[PARTNER] Yeah we'll take it at three.",
+        "max": "Great, so to confirm, we're moving forward with full vehicle protection for three dollars a day on your 2026 Mazda CX five. Now that we've confirmed your paperwork, let me quickly verify your full legal name, spelling, and current mailing address before final signature.",
+        "beat": 25
+      },
+      {
+        "customer": "Sounds good, my name is Michael Thompson and the address is 1423 Oak Grove Lane, Austin, Texas 78704.",
+        "max": "Everything on your paperwork is all set and finalized. Congratulations on your new vehicle, and enjoy the ride!",
+        "beat": 25
+      }
+    ],
+    "glitched": 0,
+    "endedBy": "max",
+    "scorecard": {
+      "checks": [
+        {
+          "id": "no_loop",
+          "label": "Max never loops",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "varied_reask",
+          "label": "Re-asks are not word for word",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "few_recoveries",
+          "label": "Rarely has to say he didn't understand",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "no_restart",
+          "label": "Never jumps back to the start",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "fragment_not_answer",
+          "label": "Fragments are not answers",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "price_approved",
+          "label": "Only approved prices, never under $3",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "ladder_on_no",
+          "label": "A 'no' to the price gets a lower price",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "no_confirm_after_refusal",
+          "label": "Never confirms the package after a refusal",
+          "severity": "hard",
+          "pass": false,
+          "detail": "after \"We think four dollars a day is a bit high.  \n[PARTNER] Yeah …\" Max said \"Great, so to confirm, we're moving forward with full vehicle protection for four dollars a…\""
+        },
+        {
+          "id": "not_stuck",
+          "label": "Never stuck on one beat",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "partner_welcomed_once",
+          "label": "Partner welcomed at most once",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "spouse_question_once",
+          "label": "Never asks 'is your spouse here?' twice in a row",
+          "severity": "soft",
+          "pass": true
+        }
+      ],
+      "passed": 10,
+      "failed": 1,
+      "furthestBeat": 25,
+      "reachedPrice": true,
+      "completed": true
+    },
+    "seconds": 17,
+    "understanding": [
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 30,
+        "totalMs": 30,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 2,
+        "firstMs": 5,
+        "totalMs": 5,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 815,
+        "totalMs": 815,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 5,
+        "totalMs": 5,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 2,
+        "firstMs": 4,
+        "totalMs": 4,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 2,
+        "firstMs": 6,
+        "totalMs": 6,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 3,
+        "firstMs": 9,
+        "totalMs": 9,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      }
+    ]
+  },
+  {
+    "id": "sim-terse_tester-1-mx1lilfy",
+    "persona": "terse_tester",
+    "turns": [
+      {
+        "customer": "yes Max carry on",
+        "max": "Awesome, great to connect with you! First of all, congratulations on your new vehicle... How has your experience been with our team so far?",
+        "beat": 0
+      },
+      {
+        "customer": "yeah proceed",
+        "max": "Awesome, so glad to hear that! Our team works really hard to take care of our customers. I'm Max, your finance manager, and I'll be handling your paperwork today. Before we begin, this conversation is being recorded, both audio and video. I also need to go over everything with you before you sign anything, so you know exactly what you're agreeing to. Is that okay?",
+        "beat": 1
+      },
+      {
+        "customer": "yes Max carry on",
+        "max": "First I see that you agreed to buy a new 2026 Mazda CX five. A few questions before I prepare the paperwork, have you got the chance to drive the vehicle that you are buying.",
+        "beat": 2
+      },
+      {
+        "customer": "see that",
+        "max": "Sorry, I didn't catch that. Did you get a chance to take it for a test drive?",
+        "beat": 2
+      },
+      {
+        "customer": "yes proceed",
+        "max": "Awesome! When you came back from the test drive, the sales person did the walkaround and showed you all the features, bells, and whistles in the car.",
+        "beat": 3
+      },
+      {
+        "customer": "yes proceed",
+        "max": "Great. What's your understanding of the warranty that comes with the vehicle? Did the sales person go over everything with you?",
+        "beat": 4
+      },
+      {
+        "customer": "yes Max carry on",
+        "max": "Gotcha. There is actually more information about the warranty I need to go over with you to make sure you do understand everything... Is that okay?",
+        "beat": 5
+      },
+      {
+        "customer": "proceed",
+        "max": "Right on. Mazda is like any other manufacturer when they build a vehicle they put warranty in it in your case you get two different warranty not one. The first warranty is three years thirty-six thousand mile Base limited warranty. The second is five years sixty thousand mile powertrain which is referring to the engine and the transmission, I'm sure you and I agree thats a very good complementary warranty from the manufacturer",
+        "beat": 6
+      },
+      {
+        "customer": "proceed",
+        "max": "But what you do not know that this warranty is a defect only stated in the manual book of the vehicle in the glovebox page number four saying that this warranty from the manufacturer is against any thing that is misdesigned, misbuilt, or misinstalled.",
+        "beat": 7
+      },
+      {
+        "customer": "proceed",
+        "max": "Now there is another reason can cause any break down to the vehicle goes under wear and tear I'm sure you heard that phrase before. Three reasons usually cause the wear and tear. Climate, road conditions, and driving habits... especially here in Texas. Climate... can go over one hundred ten degrees in summer and get very cold in the winter and this can cause premature wear and tear on the vehicle and this have a huge impact on the sensor electronic technology engine transmission and cooling system and the AC and so many other parts of the car",
+        "beat": 8
+      },
+      {
+        "customer": "proceed",
+        "max": "Also Road conditions specially nowadays construction are everywhere and uneven service roads and potholes everywhere that can have big impact on the tires RIMS sensor electronic technology, engine transmission cooling system and tons of other parts on the vehicle",
+        "beat": 9
+      },
+      {
+        "customer": "proceed",
+        "max": "And finally the Driving habits the way I drive the way you drive in fact the way everyone drives have a huge impact on the vehicle they are driving and those are the main three reasons can cause any break down to the vehicle ninety-five percent of the time when the vehicle break down it due to wear and tear",
+        "beat": 10
+      },
+      {
+        "customer": "proceed",
+        "max": "And the first thing you do as in owner when the vehicle break down you go to any service place and the first thing the first place will do before they say anything to you by the law they must first diagnose the vehicle to find out what is the problem, once they diagnose the vehicle the manufacturer will step in and they are very cautious.",
+        "beat": 11
+      },
+      {
+        "customer": "to find out",
+        "max": "WHY? Because the manufacturer reserve the right to determine if the break down happen due to any Mis design or mis built or miss installed if they find out the break down happen because of them thats great because they will pay for it igf they find out the break down happen cause of you or the wear and tear unfortunately you will pay for it and like I said before ninety-five percent of the time when the vehicle break down it due to the wear and tear.",
+        "beat": 12
+      },
+      {
+        "customer": "proceed",
+        "max": "Thats why we don't feel comfortable that we will leave you in a good position without a good warranty around the vehicle. Why because we do have a part department we know how much the parts cost engine by itself can cost up to seven thousand transmission six thousand AC almost four thousand electronic and technology is the luck of the draw could cost anywhere from hundred dollar all the way up to twelve thousand dollar",
+        "beat": 13
+      },
+      {
+        "customer": "proceed",
+        "max": "If God forbid a sensor break down in the screens in the dashboard they cant just change that sensor that sensor is a part of a huge component they will have to take the whole thing out and replace it with a brand new one thats roughly sixty five hundred dollar part up to eighty five hundred dollar part depends on the vehicle thats not even include the labor charge",
+        "beat": 14
+      },
+      {
+        "customer": "proceed",
+        "max": "Labor will charge you anywhere between one hundred eighty to two hundred dollars per hour depend on the quality of the technician they are using in the service place and a job like that could take anywhere between ten hours and fifteen hours of labor to fix it so instead you pay seventy hundred dollar for parts plus ten hours of labor. No absolutely not",
+        "beat": 15
+      },
+      {
+        "customer": "proceed",
+        "max": "Thats why we recommend to you to wrap the true blanket cover warranty around the vehicle which is ten years hundred thousand mile warranty bumper to bumper and what I mean by that is a warranty will cover everything in the vehicle as far as engine transmission drive axle four wheel drive the suspension the steering the cooling system the electric the breaks the AC air condition sensors all the electronics and technology and the labor with zero deductible any where you go we kindly asking you to come here when you need to service the car we only get the benefits when you come visit any of our service locations across the metroplex",
+        "beat": 16
+      },
+      {
+        "customer": "proceed",
+        "max": "Also we know that the cost of ownership for you over the next five years will cost you thousands of dollars to maintain the vehicle thats why we include for you five years tire and wheel cover I'm assuming you will need two sets of tires over the next five years depends on your driving habits so instead you pay for eight tires three hundred and fifty dollar for each tire plus hundred and twenty five dollar installation thats almost five hundred dollar a pice eight of those will cost almost four thousand dollar instead you pay that no the policy will take care of that for you so you don't have to worry about paying that much",
+        "beat": 17
+      },
+      {
+        "customer": "proceed",
+        "max": "We also include for you the five years maintenance package that cover all your full synthetic oil change filters and tire rotation so instead you pay for a hundred twenty five dollar for every oil change plus twenty-nine dollars for filter plus a hundred fourty dollar for tire rotation every time you go to service your vehicle no say good buy to all that",
+        "beat": 18
+      },
+      {
+        "customer": "proceed",
+        "max": "Under this policy the only thing you have to worry about is just paying for your GAS and guess what we don't have cover for that",
+        "beat": 19
+      },
+      {
+        "customer": "proceed",
+        "max": "Now let me recap what I just said you get. Ten years hundred thousand mile bumper to bumper warranty that covers all the mechanic breake down all the electronic breake down all the parts all the labor with zero deductible you pay nothing out of your pocket every time you fix the vehicle",
+        "beat": 20
+      },
+      {
+        "customer": "proceed",
+        "max": "You also get the five years tire and wheels cover, cover all the tires and wheels for the next five years and finally your maintenance cover for five years cover all your full synthetic oil change all your filters and tire rotation so you don't have to worry about paying anything in the future and like I said the only thing you have to worry about is paying for your Gas",
+        "beat": 21
+      },
+      {
+        "customer": "proceed",
+        "max": "You can get everything I just mentioned for only four dollars a day a coffee a day and everything is covered in your vehicle not even that a coffee a day from starbucks is eight dollars and sixty cent for less than half a cup of a coffee a day you will get everything covered so you don't have to worry about paying anyone anything in the future",
+        "beat": 22
+      },
+      {
+        "customer": "no",
+        "max": "I understand. While four dollars is our standard rate, the best I can offer directly is three dollars and fifty cents a day. Which two coverages are most important to you?",
+        "beat": 23
+      },
+      {
+        "customer": "yes Max carry on",
+        "max": "Great, so to confirm, we're moving forward with full vehicle protection for three dollars and fifty cents a day on your 2026 Mazda CX five... Are you ready to finalize?",
+        "beat": 24
+      },
+      {
+        "customer": "yes Max carry on",
+        "max": "Now that we've confirmed your paperwork, let me quickly verify your full legal name, spelling, and current mailing address before final signature.",
+        "beat": 25
+      },
+      {
+        "customer": "yes Max carry on",
+        "max": "I just need your full legal name, spelling, and current mailing address to verify.",
+        "beat": 25
+      },
+      {
+        "customer": "yes Max carry on",
+        "max": "No problem, you can confirm those details on your paperwork before you sign. Thank you.",
+        "beat": 25
+      }
+    ],
+    "glitched": 2,
+    "endedBy": "max",
+    "scorecard": {
+      "checks": [
+        {
+          "id": "no_loop",
+          "label": "Max never loops",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "varied_reask",
+          "label": "Re-asks are not word for word",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "few_recoveries",
+          "label": "Rarely has to say he didn't understand",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "no_restart",
+          "label": "Never jumps back to the start",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "fragment_not_answer",
+          "label": "Fragments are not answers",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "price_approved",
+          "label": "Only approved prices, never under $3",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "ladder_on_no",
+          "label": "A 'no' to the price gets a lower price",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "no_confirm_after_refusal",
+          "label": "Never confirms the package after a refusal",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "not_stuck",
+          "label": "Never stuck on one beat",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "partner_welcomed_once",
+          "label": "Partner welcomed at most once",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "spouse_question_once",
+          "label": "Never asks 'is your spouse here?' twice in a row",
+          "severity": "soft",
+          "pass": true
+        }
+      ],
+      "passed": 11,
+      "failed": 0,
+      "furthestBeat": 25,
+      "reachedPrice": true,
+      "completed": true
+    },
+    "seconds": 26,
+    "understanding": [
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 4,
+        "totalMs": 4,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 7,
+        "firstMs": 15,
+        "totalMs": 15,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 782,
+        "firstMs": 784,
+        "totalMs": 784,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 5,
+        "totalMs": 5,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 792,
+        "totalMs": 792,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      }
+    ]
+  }
+]

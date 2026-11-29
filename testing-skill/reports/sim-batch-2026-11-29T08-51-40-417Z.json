@@ -1,0 +1,292 @@
+[
+  {
+    "id": "sim-couple_buyers-1-mx1lnz15",
+    "persona": "couple_buyers",
+    "turns": [
+      {
+        "customer": "Yeah we can see and hear you just fine Max.",
+        "max": "Awesome, great to connect with you! First of all, congratulations on your new vehicle... How has your experience been with our team so far?",
+        "beat": 0
+      },
+      {
+        "customer": "Thanks Max. Everyone's been really nice and helpful so far.",
+        "max": "Awesome, so glad to hear that! Our team works really hard to take care of our customers. I'm Max, your finance manager, and I'll be handling your paperwork today. Before we begin, this conversation is being recorded, both audio and video. I also need to go over everything with you before you sign anything, so you know exactly what you're agreeing to. Is that okay?",
+        "beat": 1
+      },
+      {
+        "customer": "Hi Max. How much does this cost per month?",
+        "max": "Oh, hi there, nice to meet you! I'll walk you both through everything. I'm going to cover that in just a moment. First I see that you agreed to buy a new 2026 Mazda CX five. A few questions before I prepare the paperwork, have you got the chance to drive the vehicle that you are buying.",
+        "beat": 2
+      },
+      {
+        "customer": "Yeah we took it for a test drive earlier today. It drives really smooth.",
+        "max": "Awesome! When you came back from the test drive, the sales person did the walkaround and showed you all the features, bells, and whistles in the car.",
+        "beat": 3
+      },
+      {
+        "customer": "Yep he went over all of it with us.",
+        "max": "Great. What's your understanding of the warranty that comes with the vehicle? Did the sales person go over everything with you?",
+        "beat": 4
+      },
+      {
+        "customer": "He mentioned it's a three year basic and five year powertrain but that's about it.",
+        "max": "Gotcha. There is actually more information about the warranty I need to go over with you to make sure you do understand everything... Is that okay?",
+        "beat": 5
+      },
+      {
+        "customer": "Yes that's fine, but can you tell us the monthly payment first?",
+        "max": "Understood, let's go straight to the numbers. You can get everything I just mentioned for only four dollars a day a coffee a day and everything is covered in your vehicle not even that a coffee a day from starbucks is eight dollars and sixty cent for less than half a cup of a coffee a day you will get everything covered so you don't have to worry about paying anyone anything in the future",
+        "beat": 22
+      },
+      {
+        "customer": "I need to check with my wife.",
+        "max": "Of course, take a moment to talk it over together. I'm happy to answer any questions you both have.",
+        "beat": 22
+      },
+      {
+        "customer": "Yes",
+        "max": "Which two of those do you see the most value in? We want to make sure you get the exact coverage that makes the most sense for your driving habits... Does that sound fair?",
+        "beat": 23
+      },
+      {
+        "customer": "I'm not sure we need the maintenance part. I actually disagree, that part sounds useful to us.",
+        "max": "Great, so to confirm, we're moving forward with your protection, including the maintenance coverage you said matters most, for four dollars a day on your 2026 Mazda CX five... Are you ready to finalize?",
+        "beat": 24
+      },
+      {
+        "customer": "How much is four dollars a day?",
+        "max": "Understood, let's go straight to the numbers. You can get everything I just mentioned for only four dollars a day a coffee a day and everything is covered in your vehicle not even that a coffee a day from starbucks is eight dollars and sixty cent for less than half a cup of a coffee a day you will get everything covered so you don't have to worry about paying anyone anything in the future",
+        "beat": 22
+      },
+      {
+        "customer": "That's still pretty vague. What does four dollars a day actually come out to per month?",
+        "max": "I understand. While four dollars is our standard rate, the best I can offer directly is three dollars and fifty cents a day. Which two coverages are most important to you?",
+        "beat": 23
+      },
+      {
+        "customer": "We're not sure about any of this. What exactly does three fifty a day total each month?",
+        "max": "I want to make sure you get the right coverage. I can bring that down to three dollars and twenty-five cents a day. Does that sound fair?",
+        "beat": 23
+      },
+      {
+        "customer": "Three twenty five a day still feels high. Can you break down what that actually costs per month?",
+        "max": "To make this work for you, three dollars a day is our absolute hard floor for full vehicle protection. Are you ready to finalize at three dollars a day?",
+        "beat": 23
+      },
+      {
+        "customer": "Three dollars a day is still too much for us. We don't think we need the package.",
+        "max": "I understand. Three dollars a day is the lowest I can go. Would you like to go ahead at three dollars a day, or keep just your factory warranty?",
+        "beat": 23
+      },
+      {
+        "customer": "We'll just keep the factory warranty. Yeah we're good without the extra package.",
+        "max": "No problem at all, you'll keep your factory warranty. Let's finish your paperwork. Now that we've confirmed your paperwork, let me quickly verify your full legal name, spelling, and current mailing address before final signature.",
+        "beat": 25
+      },
+      {
+        "customer": "Sounds good. My full legal name is Michael Thompson. Mailing address is 142 Oak Street, Seattle, WA 98101.",
+        "max": "Everything on your paperwork is all set and finalized. Congratulations on your new vehicle, and enjoy the ride!",
+        "beat": 25
+      }
+    ],
+    "glitched": 1,
+    "endedBy": "max",
+    "scorecard": {
+      "checks": [
+        {
+          "id": "no_loop",
+          "label": "Max never loops",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "varied_reask",
+          "label": "Re-asks are not word for word",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "few_recoveries",
+          "label": "Rarely has to say he didn't understand",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "no_restart",
+          "label": "Never jumps back to the start",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "fragment_not_answer",
+          "label": "Fragments are not answers",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "price_approved",
+          "label": "Only approved prices, never under $3",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "ladder_on_no",
+          "label": "A 'no' to the price gets a lower price",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "no_confirm_after_refusal",
+          "label": "Never confirms the package after a refusal",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "not_stuck",
+          "label": "Never stuck on one beat",
+          "severity": "soft",
+          "pass": true
+        },
+        {
+          "id": "partner_welcomed_once",
+          "label": "Partner welcomed at most once",
+          "severity": "hard",
+          "pass": true
+        },
+        {
+          "id": "spouse_question_once",
+          "label": "Never asks 'is your spouse here?' twice in a row",
+          "severity": "soft",
+          "pass": true
+        }
+      ],
+      "passed": 11,
+      "failed": 0,
+      "furthestBeat": 25,
+      "reachedPrice": true,
+      "completed": true
+    },
+    "seconds": 17,
+    "understanding": [
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 17,
+        "totalMs": 17,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 4,
+        "totalMs": 4,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 7,
+        "firstMs": 10,
+        "totalMs": 10,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 2,
+        "firstMs": 8,
+        "totalMs": 8,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 756,
+        "firstMs": 758,
+        "totalMs": 758,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 6,
+        "totalMs": 6,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 1,
+        "totalMs": 1,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 1,
+        "firstMs": 2,
+        "totalMs": 2,
+        "streamed": false
+      },
+      {
+        "by": "-",
+        "ms": 0,
+        "firstMs": 3,
+        "totalMs": 3,
+        "streamed": false
+      }
+    ]
+  }
+]
