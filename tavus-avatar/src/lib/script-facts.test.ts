@@ -32,11 +32,11 @@ function atBeat(beat: number) {
 const beat = (id: number) => getFullBeatUtterance(BEATS.find((b) => b.id === id)!, DEFAULT_DEAL_CONFIG);
 
 describe("what Max says in the beats", () => {
-  it("Beat 15: labor is one hundred eighty to two hundred dollars an hour", () => {
-    expect(beat(15)).toContain("one hundred eighty to two hundred dollars per hour");
+  it("Beat 15: labor is one hundred eighty up to two hundred fifty dollars an hour (Moe, 24 Nov)", () => {
+    expect(beat(15)).toContain("one hundred eighty dollars per hour up to two hundred fifty dollars per hour");
     expect(beat(15)).not.toMatch(/thirty|sixty dollars per hour/);
     expect(beat(15)).not.toContain("hoursof");
-    expect(BEAT_RECAPS[15]).toContain("one hundred eighty to two hundred dollars");
+    expect(BEAT_RECAPS[15]).toContain("one hundred eighty to two hundred fifty dollars");
   });
 
   it("Beat 8: 'premature wear and tear' (TXM #12)", () => {

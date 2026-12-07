@@ -12,9 +12,9 @@ function DealSummaryContent() {
 
   const products = [
     {
-      name: "7-Year / 100,000-Mile Bumper-to-Bumper Warranty",
+      name: "Bumper-to-Bumper Warranty",
       description: "True blanket cover warranty covering engine, transmission, AC, sensors, electronics, parts, and labor with zero deductible.",
-      tag: "7-Year Bumper to Bumper",
+      tag: "Bumper to Bumper",
       badgeColor: "emerald",
     },
     {
@@ -25,7 +25,7 @@ function DealSummaryContent() {
     },
     {
       name: "4-Year Maintenance Package",
-      description: "Full synthetic oil changes ($125/ea), filter replacements ($29/ea), and tire rotations ($140/ea). The only thing you worry about is paying for gas!",
+      description: "Full synthetic oil changes ($125/ea), filter replacements ($39/ea), and tire rotations ($140/ea). The only thing you worry about is paying for gas!",
       tag: "4-Year Maintenance",
       badgeColor: "sky",
     },

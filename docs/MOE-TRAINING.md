@@ -23,11 +23,24 @@ Source: the call log sheet (Google Sheet export, 2026-12-07). The sheet holds 28
 | 13 | "they will take the vehicle back from you" (24 Nov, about a defect) | Unclear: it sounds like a lemon-law or buy-back claim | **Open.** Not in the script; see question B |
 | 14 | His full run-through of the pitch on 24 Nov (costs, the wrap, tire & wheel, maintenance, GAP, "only gas") | How he wants the product presented, in his own words | **Partly done.** GAP is now presented (`5e2dc5c`). His figures differ from the script; see the next table |
 
-## Figures in Moe's 24 Nov run-through that differ from the current script
+## Figures in Moe's 24 Nov run-through that differed from the script
 
-Moe ran through the pitch in his own words during coaching. The speech recognition cut many of his sentences, so these may be misheard. Nothing below has been changed in Max. Each needs TXM to confirm.
+Moe ran through the pitch in his own words during coaching. The speech recognition cut many of his sentences. On 2026-12-07 the clear figures were applied in Max, everywhere he says or shows them: the script as spoken, the recaps, the answers, the knowledge base and the panels. beats.json keeps TXM's original text. The rest wait for TXM.
 
-| Item | Moe said (as transcribed) | Max says now (source) |
+**Applied 2026-12-07:**
+- **Engine:** up to $8,500 (was $7,000).
+- **Transmission:** $6,500 (was $6,000).
+- **Labor:** $180 up to $250 an hour, which covers both of his statements (was $180–$200).
+- **Filter:** $39 (was $29).
+- **Maintenance:** four years (was five in the script; pricing.json already said four).
+- **Bumper-to-bumper term:** Max no longer says or shows a number of years until TXM confirms 6, 7 or 10.
+
+**Kept as they are:**
+- **Oil change:** stays $125. Moe's "a hundred and thirty-nine" was cut mid-sentence.
+- **Big-repair total:** stays as written. Only part of "eight, nine thousand" was caught.
+- **GAP's "65–75%":** not used. The approved GAP answer says never to quote it.
+
+| Item | Moe said (as transcribed) | Before 2026-12-07 (source) |
 |---|---|---|
 | Engine | "[engine] by itself could cost […] $8,500" | up to $7,000 (Beat 13) |
 | Transmission | "Trans[mission] […] sixty five hundred" / "$6,500" | $6,000 (Beat 13) |
@@ -51,7 +64,7 @@ Moe ran through the pitch in his own words during coaching. The speech recogniti
 - **B.** "They will take the vehicle back from you" (note 13): what does this mean, and should Max say it?
 - **C.** Bumper-to-bumper term: six, seven or ten years? Moe said six twice; the files say seven and ten.
 - **D.** Maintenance term: four or five years? Moe said four; beats.json says five.
-- **E.** Repair figures: are engine $8,500 / transmission $6,500, labor "up to $250 an hour", oil change $139 and filter $39 the new numbers, or were they misheard? Max keeps the script's figures until TXM confirms.
+- **E.** Repair figures: engine $8,500, transmission $6,500, labor $180–$250 and filter $39 are now in Max (2026-12-07). Please confirm them, and confirm the oil change: is it $125 or $139?
 - **F.** GAP: Moe described the insurer paying "65 to 75 percent" of the loan, but the approved GAP answer says never to quote that. Which is right?
 - **G.** One note was cut off: "when you say the word 6,000 or 7,000, just […]" (22 Nov). What should Max do when he says those amounts?
 

@@ -108,7 +108,7 @@
     {
       "id": "repair_costs",
       "topic": "Typical repair costs",
-      "answer": "Engine can cost up to $7,000, transmission $6,000, AC almost $4,000. Electronics and technology can cost anywhere from $100 to $12,000.",
+      "answer": "Engine can cost up to $8,500, transmission $6,500, AC almost $4,000. Electronics and technology can cost anywhere from $100 to $12,000.",
       "source_beats": [
         13
       ],
@@ -132,7 +132,7 @@
     {
       "id": "labor",
       "topic": "Labor cost",
-      "answer": "Labor is $180 to $200 per hour depending on the technician. Such a job can take 10 to 15 hours.",
+      "answer": "Labor is $180 to $250 per hour depending on the technician. Such a job can take 10 to 15 hours.",
       "source_beats": [
         15
       ],
@@ -180,7 +180,7 @@
     {
       "id": "maintenance",
       "topic": "Maintenance package",
-      "answer": "Covers full synthetic oil changes, filters and tire rotations. Without it: $125 per oil change, $29 filter, $140 tire rotation each visit. {{TERM_CONFLICT_MAINT}}",
+      "answer": "Covers full synthetic oil changes, filters and tire rotations. Without it: $125 per oil change, $39 filter, $140 tire rotation each visit. The maintenance package lasts four years.",
       "source_beats": [
         18
       ],
@@ -406,7 +406,8 @@
         "wordtoword.md (original verbatim) and system-instruction.md and pricing.json": "7 years / 100,000 miles",
         "beats.json (v9, Beat 16 and 20)": "10 years / 100,000 miles"
       },
-      "ask": "Which is right? Is it the same for every vehicle?"
+      "ask": "Which is right? Is it the same for every vehicle?",
+      "note": "Moe (TXM) said six years in coaching on 23 and 24 Nov. Until TXM confirms 6, 7 or 10, Max does not say the term (2026-12-07)."
     },
     {
       "id": "TERM_CONFLICT_MAINT",
@@ -415,7 +416,8 @@
         "wordtoword.md, system-instruction.md, pricing.json": "4 years",
         "beats.json (v9, Beats 18 and 21)": "5 years"
       },
-      "ask": "4 or 5 years? Any mileage or visit limit?"
+      "ask": "4 or 5 years? Any mileage or visit limit?",
+      "resolved": "Four years: Moe (TXM) in coaching, 24 Nov, matching wordtoword.md and pricing.json; applied 2026-12-07"
     },
     {
       "id": "FACTORY_NUMBERS",
@@ -444,9 +446,22 @@
       "question": "What is GAP? What does GAP cover?",
       "txm_must_provide": "Approved by TXM 2026-11-25, as proposed.",
       "answer": "GAP covers the difference between what your insurance pays if the car is totaled or stolen and what you still owe on the loan, so you wouldn't have to pay that difference yourself. The GAP term matches your loan term, and it's cancelable any time with a pro-rated refund based on time and miles used. The exact terms are in your contract, and I'll go over them with you.",
-      "never_say": ["paid 100% in full", "65 to 75 percent", "any dollar price not from the pricing system", "it's auto insurance"],
+      "never_say": [
+        "paid 100% in full",
+        "65 to 75 percent",
+        "any dollar price not from the pricing system",
+        "it's auto insurance"
+      ],
       "status": "approved",
-      "keywords": ["gap", "gap insurance", "gap coverage", "gap protection", "totaled", "owe on the loan", "loan balance"]
+      "keywords": [
+        "gap",
+        "gap insurance",
+        "gap coverage",
+        "gap protection",
+        "totaled",
+        "owe on the loan",
+        "loan balance"
+      ]
     },
     {
       "question": "Can I cancel and get a refund?",

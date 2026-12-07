@@ -27,8 +27,8 @@ type ProductConfig = {
 const PRODUCTS: ProductConfig[] = [
   {
     key: "vsc",
-    categoryTag: "7-Year Bumper to Bumper",
-    title: "7-Year / 100,000-Mile Bumper-to-Bumper Warranty",
+    categoryTag: "Bumper to Bumper",
+    title: "Bumper-to-Bumper Warranty",
     subtitle: "True Blanket Cover Warranty — $0 Deductible",
     badge: "$0 ZERO DEDUCTIBLE",
     badgeColor: "emerald",
@@ -36,10 +36,10 @@ const PRODUCTS: ProductConfig[] = [
     statHighlight: "$0 Out of Pocket",
     statLabel: "Comprehensive breakdown coverage",
     bullets: [
-      "Engine ($7,000) & Transmission ($6,000) replacement",
+      "Engine ($8,500) & Transmission ($6,500) replacement",
       "Air Conditioning & Cooling climate systems ($4,000)",
       "Dashboard touchscreens, sensors & high-tech electronics ($6,500–$8,500)",
-      "100% Certified Master Technician labor ($130–$160/hr)",
+      "100% Certified Master Technician labor ($180–$250/hr)",
     ],
     quoteNote: "Covers 95% of breakdowns caused by Texas climate & driving wear",
   },
@@ -73,7 +73,7 @@ const PRODUCTS: ProductConfig[] = [
     statLabel: "Say goodbye to service desk invoices",
     bullets: [
       "Full synthetic oil changes ($125/service included)",
-      "Engine & cabin air filter replacements ($29/ea included)",
+      "Engine & cabin air filter replacements ($39/ea included)",
       "Multi-point inspections & tire rotations ($140/service included)",
       "Only thing you have to worry about is paying for GAS!",
     ],

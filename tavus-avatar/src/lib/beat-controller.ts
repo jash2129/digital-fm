@@ -293,15 +293,15 @@ export const BEAT_RECAPS: Record<number, string> = {
   10: "As a recap, wear and tear causes ninety-five percent of all mechanical breakdowns.",
   11: "To recap, diagnosis is always the mandatory first step before manufacturer warranty steps in.",
   12: "To recap, the manufacturer only covers factory defects, while wear and tear is out-of-pocket.",
-  13: "To recap, major parts like an engine or transmission can cost seven to eight thousand dollars.",
+  13: "To recap, an engine can cost up to eight thousand five hundred dollars, and a transmission six thousand five hundred.",
   14: "To recap, dashboard sensors and electronics can cost thousands of dollars to replace.",
-  15: "To recap, labor runs one hundred eighty to two hundred dollars an hour, and a major repair can take ten to fifteen hours.",
-  16: "As a quick recap, the wrap gives you ten years and one hundred thousand miles of bumper-to-bumper protection with zero deductible.",
+  15: "To recap, labor runs one hundred eighty to two hundred fifty dollars an hour, and a major repair can take ten to fifteen hours.",
+  16: "As a quick recap, the wrap gives you bumper-to-bumper protection with zero deductible.",
   17: "As a quick recap, the tire and wheel package covers your tires and wheels for five full years with zero out-of-pocket costs.",
-  18: "To recap, the five-year maintenance package covers your synthetic oil changes, filters, and tire rotations.",
+  18: "To recap, the four-year maintenance package covers your synthetic oil changes, filters, and tire rotations.",
   19: "To recap, GAP covers what you'd still owe on the loan if the car is ever totaled or stolen, and with full protection, fuel is your only ongoing out-of-pocket expense.",
-  20: "To recap, you get ten-year one hundred thousand mile bumper-to-bumper coverage with zero deductible.",
-  21: "To recap, you get the five-year tire and wheel protection and five-year maintenance package.",
+  20: "To recap, you get bumper-to-bumper coverage with zero deductible.",
+  21: "To recap, you get the five-year tire and wheel protection and four-year maintenance package.",
   22: "That full vehicle protection package is just four dollars a day.",
 };
 
@@ -418,7 +418,7 @@ export function isCarryOn(transcript: string): boolean {
 // and 15 (the warranty of the car on the deal comes from TXM's brand table).
 // -----------------------------------------------------------------------------
 export const LABOR_ANSWER =
-  "Labor runs one hundred eighty to two hundred dollars an hour, depending on the technician, and a major repair can take ten to fifteen hours.";
+  "Labor runs one hundred eighty to two hundred fifty dollars an hour, depending on the technician, and a major repair can take ten to fifteen hours.";
 export const DEFECT_ANSWER =
   "The factory warranty covers defects only, as stated in the owner's manual in the glovebox, page four: anything mis-designed, mis-built or mis-installed. If a breakdown comes from wear and tear, you pay for it.";
 
@@ -969,9 +969,29 @@ export function renderFactoryWarranty(text: string, make: string | undefined): s
     .replace("ten years hundred thousand mile powertrain", `${w.powertrain} powertrain`);
 }
 
+/**
+ * Moe's figures from his coaching (TXM, 22-24 Nov 2026; applied 2026-12-07, docs/MOE-TRAINING.md):
+ * engine up to $8,500, transmission $6,500, labor $180 up to $250 an hour, filter $39, maintenance four
+ * years. The bumper-to-bumper term is not said until TXM confirms it (6, 7 or 10 years). Applied to the
+ * script's text as Max says it; beats.json keeps TXM's original.
+ */
+const MOE_CORRECTIONS: Record<number, Array<[string, string]>> = {
+  13: [["engine by itself can cost up to seven thousand transmission six thousand", "engine by itself can cost up to eight thousand five hundred transmission six thousand five hundred"]],
+  15: [["hundred thirty dollar per hour up to hundred sixty dollar per hour", "one hundred eighty dollars per hour up to two hundred fifty dollars per hour"]],
+  16: [["which is 10 years hundred thousand mile warranty BUMBER TO BUMBER and", "which is the BUMBER TO BUMBER warranty and"]],
+  18: [
+    ["the 5 years maintenance package", "the four years maintenance package"],
+    ["plus 29 dollar for filter", "plus thirty-nine dollar for filter"],
+  ],
+  20: [["10 years hundred thousand mile BUMBER TO BUMBER WARRANTY", "the BUMBER TO BUMBER WARRANTY"]],
+  21: [["finally your maintenance cover for 5 years cover", "finally your maintenance cover for four years cover"]],
+};
+
 export function renderBeatText(beat: Beat, dealConfig: DealConfig, state?: CallState): string {
   // Beat 1: the recording disclosure in the wording TXM approved on 2026-11-25 (beats.json keeps the original)
   let rendered = beat.id === 1 ? `"${DISCLOSURE_LINE}"` : beat.id === 6 ? renderFactoryWarranty(beat.text, dealConfig.vehicle_make) : beat.text;
+  // Moe's figures (TXM coaching, 22-24 Nov; applied 2026-12-07, docs/MOE-TRAINING.md)
+  for (const [from, to] of MOE_CORRECTIONS[beat.id] ?? []) rendered = rendered.replace(from, to);
   // GAP is part of the package (2026-12-07): presented after maintenance, and in the recap
   if (beat.id === 19) rendered = `"${GAP_PRESENT_LINE}" ${rendered}`;
   if (beat.id === 21) rendered = `${rendered} "${GAP_RECAP_LINE}"`;
@@ -1205,6 +1225,7 @@ export function isAvatarScriptEcho(transcript: string): boolean {
     "diagnose the vehicle to find out what is the problem",
     "reserve the right to determine if the break down",
     "engine by itself can cost up to seven thousand",
+    "engine by itself can cost up to eight thousand five hundred",
     "luck of the draw could cost anywhere",
     "sorry i didn t catch",
     "sorry i didn't catch",

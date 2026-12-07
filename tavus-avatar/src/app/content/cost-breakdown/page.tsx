@@ -5,13 +5,13 @@ import React from "react";
 const REPAIR_ITEMS = [
   {
     part: "Engine Assembly",
-    cost: "$7,000",
+    cost: "$8,500",
     category: "Mechanical Core",
     note: "Block, cylinders, internal valves & timing components",
   },
   {
     part: "Transmission",
-    cost: "$6,000",
+    cost: "$6,500",
     category: "Powertrain Core",
     note: "Gearbox, torque converter, mechatronics & drive units",
   },
@@ -35,7 +35,7 @@ const REPAIR_ITEMS = [
   },
   {
     part: "Certified Technician Labor",
-    cost: "$130 – $160 / hr",
+    cost: "$180 – $250 / hr",
     category: "Labor Rate (10–15 Hours)",
     note: "Typical major repair labor: $1,300 – $2,400+ on top of parts",
   },

@@ -1,5 +1,5 @@
 {
-  "_comment": "Single source of truth for negotiation tiers and product coverage panels. Synchronized verbatim with wordtoword.md. Order: 1: vsc (7-Year Bumper-to-Bumper), 2: tire_wheel (5-Year Tire & Wheel), 3: maintenance (4-Year Maintenance), 4: gap (GAP Protection).",
+  "_comment": "Single source of truth for negotiation tiers and product coverage panels. Synchronized verbatim with wordtoword.md. Order: 1: vsc (Bumper-to-Bumper; term not shown until TXM confirms 6, 7 or 10 years), 2: tire_wheel (5-Year Tire & Wheel), 3: maintenance (4-Year Maintenance), 4: gap (GAP Protection).",
 
   "negotiation": {
     "openingRateUsd": 4,
@@ -10,15 +10,15 @@
   "products": {
     "vsc": {
       "order": 1,
-      "label": "7-Year Bumper-to-Bumper",
+      "label": "Bumper-to-Bumper",
       "eyebrow": "Protection Package · Part 1 of 4",
-      "title": "7-Year / 100,000-Mile Bumper-to-Bumper Warranty",
+      "title": "Bumper-to-Bumper Warranty",
       "description": "True blanket cover warranty protecting against wear and tear failures — the engine, transmission, AC, electronics, parts, and labor with zero deductible.",
       "bullets": [
-        "Engine ($7,000) & transmission ($6,000) replacement",
+        "Engine ($8,500) & transmission ($6,500) replacement",
         "Air conditioning ($4,000) & cooling climate systems",
         "Dashboard screens, sensors & high-tech electronics ($6,500–$8,500)",
-        "Certified technician labor ($130–$160/hr for 10–15 hours)",
+        "Certified technician labor ($180–$250/hr for 10–15 hours)",
         "Zero deductible at any service location across the metroplex"
       ]
     },
@@ -44,7 +44,7 @@
       "description": "Routine scheduled maintenance fully taken care of for the next 4 years — say goodbye to service desk invoices.",
       "bullets": [
         "Full synthetic oil changes ($125 value each included)",
-        "Engine and cabin air filter replacements ($29 value each included)",
+        "Engine and cabin air filter replacements ($39 value each included)",
         "Tire rotations and inspections ($140 value each included)",
         "Zero maintenance bills — only thing you have to worry about is paying for GAS!"
       ]

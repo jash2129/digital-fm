@@ -12,7 +12,7 @@ function PricingLadderContent() {
 
   const coveredItems = [
     {
-      title: "7-Year / 100,000-Mile Bumper-to-Bumper Warranty",
+      title: "Bumper-to-Bumper Warranty",
       icon: "🛡️",
       detail: "True blanket cover warranty covering engine, transmission, AC, electronics, parts, and labor with $0 deductible.",
       color: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",

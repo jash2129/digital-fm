@@ -147,8 +147,11 @@ project planning thread, not in this repo. Below is what's actually landed in co
   move on; pushback or "hmm" gets the recap once; a lone word never jumps ahead. Question beats
   (consent, test drive, walkaround, price, close) are unchanged. `src/lib/presentation-flow.test.ts`.
 - **Script facts (Phase 3)**: spoken corrections live in `formatSpeechText` (beats.json stays as
-  written): labor $180-$200/hour (Beat 15, TXM-confirmed 2026-11-24), "premature wear and tear"
-  (Beat 8). `scriptFactAnswer` answers warranty / defect / labor questions during the explanation
+  written): "premature wear and tear" (Beat 8). Moe's figures (`MOE_CORRECTIONS` in `renderBeatText`,
+  2026-12-07, `docs/MOE-TRAINING.md`): engine up to $8,500, transmission $6,500, labor $180-$250/hour,
+  filter $39, maintenance four years; the bumper-to-bumper term is not said or shown until TXM confirms
+  6, 7 or 10 years. Same figures in `BEAT_RECAPS`, `LABOR_ANSWER`, the knowledge base, `pricing.json`
+  and the panels. `src/lib/moe-figures.test.ts`. `scriptFactAnswer` answers warranty / defect / labor questions during the explanation
   from Beats 6, 7 and 15. No "I hear you" / "long day" lines. `src/lib/script-facts.test.ts`.
 - **GAP in the presentation (2026-12-07)**: GAP is part of the package. `renderBeatText` puts
   `GAP_PRESENT_LINE` (lead-in + TXM's approved GAP wording) at the start of Beat 19, after maintenance and
