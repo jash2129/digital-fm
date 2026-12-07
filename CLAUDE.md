@@ -150,6 +150,12 @@ project planning thread, not in this repo. Below is what's actually landed in co
   written): labor $180-$200/hour (Beat 15, TXM-confirmed 2026-11-24), "premature wear and tear"
   (Beat 8). `scriptFactAnswer` answers warranty / defect / labor questions during the explanation
   from Beats 6, 7 and 15. No "I hear you" / "long day" lines. `src/lib/script-facts.test.ts`.
+- **GAP in the presentation (2026-12-07)**: GAP is part of the package. `renderBeatText` puts
+  `GAP_PRESENT_LINE` (lead-in + TXM's approved GAP wording) at the start of Beat 19, after maintenance and
+  before "the only thing you have to worry about is gas", and `GAP_RECAP_LINE` at the end of Beat 21's
+  recap; the GAP panel (`show_pricing gap`) moved from Beat 20 to Beat 19; `BEAT_RECAPS[19]` names GAP;
+  "GAP" is a coverage the customer can choose at Beat 23 ("all four" = everything). beats.json unchanged.
+  Lead-in and recap PENDING TXM. `src/lib/gap-presentation.test.ts`.
 - **Coached rewordings, no approval** (`src/lib/learned-phrasing.ts`): a rewording in a coaching note
   ("instead of X say Y", "don't say X, say Y", "say Y instead of X", "change X to Y", "don't say X")
   is used at once, from Max's next line and in every later call (Upstash key `max:rephrase`; memory

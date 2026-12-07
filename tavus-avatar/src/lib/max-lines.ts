@@ -284,6 +284,12 @@ export const TIRE_EXCLUSION_LINE = "You can certainly use your own tires, but th
 export const MAINTENANCE_EXCLUSION_LINE = "I understand you do your own maintenance! The package covers synthetic oil and filter changes and tire rotations, with zero out of pocket and zero deductible.";
 // TXM #21, "I don't want the maintenance" at the price (2026-11-25), modelled on DROP_COVERAGE_LINE
 export const DROP_MAINTENANCE_LINE = "If you'd like to leave out the maintenance package, we can adjust the coverage options to fit what you need most.";
+// GAP in the presentation (2026-12-07): GAP is part of the package but Beats 1-25 never said it (only its
+// panel appeared at Beat 20). Said at the start of Beat 19, after maintenance. The second sentence is TXM's
+// approved GAP answer (2026-11-25); the lead-in and the recap are stand-ins. Status: PENDING TXM
+export const GAP_PRESENT_LINE =
+  "We also include GAP. GAP covers the difference between what your insurance pays if the car is totaled or stolen and what you still owe on the loan, so you wouldn't have to pay that difference yourself.";
+export const GAP_RECAP_LINE = "And GAP covers what you'd still owe on the loan if the car is ever totaled or stolen.";
 export const DROP_COVERAGE_LINE = "If you'd like to drop the tire and wheel package, we can adjust the coverage options to fit what you need most.";
 export const UNIT_PRICE_LINE = "That's four dollars a day, which works out to about one hundred and twenty dollars a month on your paperwork.";
 export const TOTAL_PRICE_LINE = "The total for full vehicle protection is four dollars a day over your contract term.";

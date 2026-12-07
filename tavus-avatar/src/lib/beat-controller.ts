@@ -95,6 +95,8 @@ import {
   TIRE_EXCLUSION_LINE,
   MAINTENANCE_EXCLUSION_LINE,
   DROP_MAINTENANCE_LINE,
+  GAP_PRESENT_LINE,
+  GAP_RECAP_LINE,
   DROP_COVERAGE_LINE,
   UNIT_PRICE_LINE,
   TOTAL_PRICE_LINE,
@@ -297,7 +299,7 @@ export const BEAT_RECAPS: Record<number, string> = {
   16: "As a quick recap, the wrap gives you ten years and one hundred thousand miles of bumper-to-bumper protection with zero deductible.",
   17: "As a quick recap, the tire and wheel package covers your tires and wheels for five full years with zero out-of-pocket costs.",
   18: "To recap, the five-year maintenance package covers your synthetic oil changes, filters, and tire rotations.",
-  19: "To recap, with full protection, fuel is your only ongoing out-of-pocket expense.",
+  19: "To recap, GAP covers what you'd still owe on the loan if the car is ever totaled or stolen, and with full protection, fuel is your only ongoing out-of-pocket expense.",
   20: "To recap, you get ten-year one hundred thousand mile bumper-to-bumper coverage with zero deductible.",
   21: "To recap, you get the five-year tire and wheel protection and five-year maintenance package.",
   22: "That full vehicle protection package is just four dollars a day.",
@@ -970,6 +972,9 @@ export function renderFactoryWarranty(text: string, make: string | undefined): s
 export function renderBeatText(beat: Beat, dealConfig: DealConfig, state?: CallState): string {
   // Beat 1: the recording disclosure in the wording TXM approved on 2026-11-25 (beats.json keeps the original)
   let rendered = beat.id === 1 ? `"${DISCLOSURE_LINE}"` : beat.id === 6 ? renderFactoryWarranty(beat.text, dealConfig.vehicle_make) : beat.text;
+  // GAP is part of the package (2026-12-07): presented after maintenance, and in the recap
+  if (beat.id === 19) rendered = `"${GAP_PRESENT_LINE}" ${rendered}`;
+  if (beat.id === 21) rendered = `${rendered} "${GAP_RECAP_LINE}"`;
   if (beat.id === 24) {
     const yearMakeModel = `${dealConfig.vehicle_year} ${dealConfig.vehicle_make} ${dealConfig.vehicle_model}`.trim();
     const chosen = state?.chosen_coverages ?? [];
@@ -1131,7 +1136,8 @@ export function getBeatToolCalls(beatId: number): Array<{ name: string; args: Re
       return [{ name: "show_pricing", args: { product: "tire_wheel" } }];
     case 18:
       return [{ name: "show_pricing", args: { product: "maintenance" } }];
-    case 20:
+    // GAP is said at the start of Beat 19 (2026-12-07): its panel shows with it
+    case 19:
       return [{ name: "show_pricing", args: { product: "gap" } }];
     case 22:
     case 23:
@@ -1222,8 +1228,9 @@ const COVERAGES: Array<{ label: string; words: RegExp }> = [
   { label: "bumper-to-bumper warranty", words: /\b(bumper|warranty|engine|transmission|mechanical|electronics?)\b/ },
   { label: "tire and wheel", words: /\b(tires?|wheels?|rims?)\b/ },
   { label: "maintenance", words: /\b(maintenance|oil|filters?|rotations?)\b/ },
+  { label: "GAP coverage", words: /\bgap\b/ },
 ];
-const NAMES_ALL_COVERAGES = /\b(everything|all of (them|it)|all three|the whole (thing|package))\b/;
+const NAMES_ALL_COVERAGES = /\b(everything|all of (them|it)|all three|all four|the whole (thing|package))\b/;
 export function namedCoverages(norm: string): string[] {
   return COVERAGES.filter((c) => c.words.test(norm)).map((c) => c.label);
 }
