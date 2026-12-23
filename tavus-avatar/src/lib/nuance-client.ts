@@ -270,7 +270,14 @@ export interface NuanceCall {
   close: () => Promise<void>;
 }
 
-/** Wait before the one retry when Nuance says another call is still open (429) */
+/**
+ * The longest a Nuance call may run. Nuance sets aside credit for all of it before the call starts
+ * (a 429 "credits can't pay for the 60 min" otherwise), so not an hour: a full call with Max is ~14 min.
+ */
+export const NUANCE_CALL_SECONDS = 20 * 60;
+/** Asked for instead when the credit left can't cover NUANCE_CALL_SECONDS */
+export const NUANCE_CALL_SECONDS_MIN = 15 * 60;
+/** Wait before the one retry when Nuance says another call is still open (409) */
 export const NUANCE_BUSY_RETRY_MS = 4000;
 const OPEN_CALL_KEY = "nuance-open-call";
 
@@ -324,12 +331,12 @@ export async function openNuanceCall(cb: NuanceSpeakerCallbacks, opts: { maxSess
     return tok.token;
   };
   let st = "";
-  const create = async () => {
+  const create = async (seconds: number) => {
     st = await newToken();
     const res = await fetch(`${NUANCE_API}/conversation`, {
       method: "POST",
       headers: { Authorization: `Bearer ${st}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, max_session_seconds: opts.maxSessionSeconds ?? 3600 }),
+      body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, max_session_seconds: seconds }),
     });
     const body = (await res.json().catch(() => ({}))) as { id?: string; detail?: string; code?: string; error?: { code?: string; message?: string } };
     return { res, body };
@@ -339,16 +346,23 @@ export async function openNuanceCall(cb: NuanceSpeakerCallbacks, opts: { maxSess
   // closed mid-call, a start that failed half way) blocks the next one. End it first; on a 409 wait and
   // retry once with a new token.
   await endStaleNuanceCall();
-  let { res: convRes, body: conv } = await create();
-  if (convRes.status === 409 || convRes.status === 429) {
+  let seconds = opts.maxSessionSeconds ?? NUANCE_CALL_SECONDS;
+  let { res: convRes, body: conv } = await create(seconds);
+  // Nuance sets aside credit for the whole call length first: too little credit left -> ask for less
+  if (convRes.status === 429 && /credit/i.test(conv.detail ?? "") && seconds > NUANCE_CALL_SECONDS_MIN) {
+    cb.log?.({ event: "nuance_low_credit_retry", seconds: NUANCE_CALL_SECONDS_MIN, detail: conv.detail });
+    seconds = NUANCE_CALL_SECONDS_MIN;
+    ({ res: convRes, body: conv } = await create(seconds));
+  } else if (convRes.status === 409) {
     cb.log?.({ event: "nuance_busy_retry", status: convRes.status, code: conv.code, detail: conv.detail });
     await new Promise((res) => setTimeout(res, NUANCE_BUSY_RETRY_MS));
-    ({ res: convRes, body: conv } = await create());
+    ({ res: convRes, body: conv } = await create(seconds));
   }
   if (!convRes.ok || !conv.id) {
     const why = conv.detail || conv.error?.message || conv.code || conv.error?.code || "";
     cb.log?.({ event: "nuance_conversation_refused", status: convRes.status, code: conv.code ?? conv.error?.code, detail: why });
     if (convRes.status === 409) throw new Error("Another Nuance call is still open on this account (one at a time). Wait a minute and try again.");
+    if (convRes.status === 429 && /credit/i.test(why)) throw new Error(`Nuance is out of credit for a ${Math.round(seconds / 60)}-minute call: add credits on Nuance's Billing page (platform.nuancelabs.ai).`);
     throw new Error(`Nuance conversation refused (${convRes.status})${why ? `: ${why}` : ""}`);
   }
   const conversationId = conv.id;
