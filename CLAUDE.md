@@ -84,7 +84,15 @@ Next.js app (`tavus-avatar/`) for an AWS Summit Sydney booth demo. Real-time con
   `liveavatar-demo.tsx` branches only in four places (session start, `publishAvatarCommand`,
   `DataReceived`, end); HeyGen's start/stop handling moved unchanged into `onAvatarStartedTalking` /
   `onAvatarStoppedTalking`, shared by both. Each Nuance line is logged (`nuance_line`: intended, said,
-  kind). Test link: `/?avatar=nuance`. Not yet tried in a real browser call. Next: the live guard (Phase 3).
+  kind). Test link: `/?avatar=nuance`. Not yet tried in a real browser call.
+  Phase 3, the live guard (2026-12-23): `src/lib/nuance-guard.ts` checks Max's words as they arrive
+  (`checkSpoken`, the same number / risky-claim rules as AI wording, now in the browser-safe
+  `src/lib/speech-checks.ts`; "$4" is spelled "four dollars" first). A new number or a risky claim ->
+  `NuanceSpeaker` interrupts at once and has Max say "Sorry, let me correct that. <the approved line>"
+  exactly; a changed recording notice is said again when the line ends; one correction per line; a
+  barge-in cancels it. Each `nuance_line` log has `guard` (ok / said differently / caught (corrected) /
+  caught (correction failed)), `match` (0..1 word level) and `firstSaid`. The Inspector shows them
+  ("Nuance: what Max meant vs what was said"); the nightly report counts them. `src/lib/nuance-guard.test.ts`.
   `/api/health` shows `avatarDefault` and `nuanceKey`. `src/lib/nuance.test.ts`, `src/lib/nuance-client.test.ts`.
 - `SENTRY_DSN` - optional. Every error (uncaught route errors via `src/instrumentation.ts`
   `onRequestError`, the turn API's caught failures, and call-screen errors sent to `/api/client-error`)

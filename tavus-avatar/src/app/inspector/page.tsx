@@ -5,6 +5,8 @@ import type { CallExperienceAnalysis, TimelineBlock, ExperienceFlaw } from "@/li
 import type { TurnTimingLog } from "@/lib/heygen-logger";
 import { coupleStats, PERSON_MIN_WORDS } from "@/lib/couple-stats";
 
+type NuanceLineRow = { ts?: string; intended: string; said: string; kind: string; reason: string; guard: string; firstSaid?: string; match: number };
+
 type SessionSummary = {
   sessionId: string;
   lastModified: string;
@@ -45,6 +47,8 @@ export default function CallInspectorPage() {
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
   const [analysis, setAnalysis] = useState<CallExperienceAnalysis | null>(null);
   const [turnTimings, setTurnTimings] = useState<TurnTimingLog[]>([]);
+  // Nuance calls: every line Max meant, what Nuance said, and what the live guard did
+  const [nuanceLines, setNuanceLines] = useState<NuanceLineRow[]>([]);
   const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
   // The server has no audio file for this call (Vercel keeps none): use the Drive copy instead
   const [audioMissing, setAudioMissing] = useState(false);
@@ -114,6 +118,7 @@ export default function CallInspectorPage() {
         // Raw log for the per-turn latency table (the analysis only keeps timeline blocks)
         const raw = await fetch(`/api/heygen/logs/${selectedSessionId}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
         setTurnTimings(raw?.timingLogs || []);
+        setNuanceLines(((raw?.turnLogs || []) as Array<Record<string, unknown>>).filter((e) => e.event === "nuance_line") as unknown as NuanceLineRow[]);
         setRecordingUrl(typeof raw?.recordingUrl === "string" ? raw.recordingUrl : null);
       } catch (err: any) {
         setError(err.message || "Failed to analyze call");
@@ -656,6 +661,66 @@ export default function CallInspectorPage() {
                 </div>
               )}
             </div>
+
+            {/* Nuance calls: what Max meant vs what Nuance said, and the live guard */}
+            {nuanceLines.length > 0 && (
+              <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-bold text-white">🗣️ Nuance: what Max meant vs what was said ({nuanceLines.length} lines)</h3>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    {nuanceLines.filter((l) => l.guard === "ok").length} word for word
+                  </span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    {nuanceLines.filter((l) => l.guard === "said differently").length} said differently
+                  </span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                    {nuanceLines.filter((l) => l.guard.startsWith("caught")).length} caught by the guard
+                  </span>
+                </div>
+                <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-slate-800">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-slate-950 text-slate-400 font-semibold sticky top-0 border-b border-slate-800">
+                      <tr>
+                        <th className="p-3">#</th>
+                        <th className="p-3" title="exact: prices, numbers, the recording notice; close: own words; free: short replies">Kind</th>
+                        <th className="p-3">Guard</th>
+                        <th className="p-3 text-right" title="Share of Max's words said, in order (1.00 = word for word)">Match</th>
+                        <th className="p-3">Max meant</th>
+                        <th className="p-3">Nuance said</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {nuanceLines.map((l, i) => (
+                        <tr key={i} className="align-top">
+                          <td className="p-3 font-bold text-blue-400">{i + 1}</td>
+                          <td className="p-3 text-slate-300 uppercase text-[10px] font-bold">{l.kind}</td>
+                          <td className="p-3">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                l.guard === "ok"
+                                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                                  : l.guard === "said differently"
+                                    ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
+                                    : "bg-rose-500/20 text-rose-300 border-rose-500/30"
+                              }`}
+                            >
+                              {l.guard}
+                            </span>
+                            {l.reason !== "completed" && <div className="mt-1 text-[10px] text-slate-500">{l.reason}</div>}
+                          </td>
+                          <td className={`p-3 text-right font-mono ${l.match >= 0.9 ? "text-emerald-400" : "text-amber-400"}`}>{Number(l.match ?? 0).toFixed(2)}</td>
+                          <td className="p-3 text-slate-300 font-sans max-w-xs">{l.intended}</td>
+                          <td className="p-3 text-white font-sans max-w-xs">
+                            {l.firstSaid && <div className="mb-1 text-rose-300 line-through decoration-rose-400/60">{l.firstSaid}</div>}
+                            {l.said || <span className="text-slate-500">(nothing)</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
 
             {/* Per-turn latency breakdown */}
             <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl space-y-4">

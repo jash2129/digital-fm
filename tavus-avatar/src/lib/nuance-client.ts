@@ -10,6 +10,7 @@
 //                     long-poll (it keeps the conversation alive), clock-sync answers, and a silent
 //                     microphone track (Nuance needs one to start, but must never hear the customer).
 import { nuanceInstruction } from "./nuance-instructions";
+import { checkSpoken, wordMatch, SAID_DIFFERENTLY_BELOW } from "./nuance-guard";
 
 export const NUANCE_API = "https://api.nuancelabs.ai";
 export const NUANCE_TOPIC = "nuance_live";
@@ -29,9 +30,23 @@ export interface NuanceSpeakerCallbacks {
   onReady: () => void;
   /** the conversation ended on Nuance's side */
   onEnded: (reason: string) => void;
-  /** what Nuance actually said for a line, next to what Max meant (for the logs and the Phase 3 guard) */
-  onLineDone?: (line: { intended: string; said: string; kind: string; reason: SpeakEnd }) => void;
+  /** what Nuance actually said for a line, next to what Max meant, and what the live guard did */
+  onLineDone?: (line: NuanceLineLog) => void;
   log?: (e: Record<string, unknown>) => void;
+}
+
+export interface NuanceLineLog {
+  intended: string;
+  /** what was said in the end (the correction, when there was one) */
+  said: string;
+  kind: string;
+  reason: SpeakEnd;
+  /** ok | said differently | caught (corrected): <why> | caught (correction failed): <why> */
+  guard: string;
+  /** what was said before the guard stopped it */
+  firstSaid?: string;
+  /** 0..1, word level: 1 = word for word */
+  match: number;
 }
 
 export class NuanceSpeaker {
@@ -41,11 +56,19 @@ export class NuanceSpeaker {
   private said = "";
   private intended = "";
   private kind = "";
+  /** the live guard stopped the line and the correction is due when the cut is confirmed */
+  private correctionDue = false;
+  /** the correction is being spoken (only one per line) */
+  private correcting = false;
+  private caught = "";
+  private firstSaid = "";
   ready = false;
 
   constructor(
     private send: (ev: NuanceEvent) => Promise<void>,
-    private cb: NuanceSpeakerCallbacks
+    private cb: NuanceSpeakerCallbacks,
+    /** the live guard (Phase 3); on unless switched off */
+    private guard = true
   ) {}
 
   /** Speaks one of Max's lines. Resolves once the first instruction is sent. */
@@ -58,14 +81,48 @@ export class NuanceSpeaker {
     this.said = "";
     this.started = false;
     this.active = true;
+    this.correctionDue = false;
+    this.correcting = false;
+    this.caught = "";
+    this.firstSaid = "";
     await this.next();
     return true;
   }
 
-  /** Barge-in: stop now, drop the rest of the line */
+  /** Barge-in: stop now, drop the rest of the line (and any correction) */
   async interrupt(): Promise<void> {
     this.pending = [];
+    this.correctionDue = false;
     if (this.active) await this.send({ type: "session.output_audio.interrupt" });
+  }
+
+  /** The guard caught something: cut Max off now, then say the approved line exactly */
+  private catchNow(reason: string): void {
+    if (this.correcting) {
+      // the correction itself broke a rule: stop, no second try
+      this.caught = `caught (correction failed): ${reason}`;
+      this.pending = [];
+      void this.send({ type: "session.output_audio.interrupt" }).catch(() => {});
+      return;
+    }
+    this.caught = reason;
+    this.firstSaid = this.said.trim();
+    this.pending = [];
+    this.correctionDue = true;
+    this.cb.log?.({ event: "nuance_guard_caught", reason, intended: this.intended, said: this.firstSaid });
+    void this.send({ type: "session.output_audio.interrupt" }).catch(() => {});
+  }
+
+  /** The approved line again, word for word, as one or more exact instructions */
+  private async correct(): Promise<void> {
+    this.correctionDue = false;
+    this.correcting = true;
+    this.said = "";
+    const fix = nuanceInstruction(`Sorry, let me correct that. ${this.intended}`, 1); // beat 1 = always exact
+    this.pending = [...(fix?.instructions ?? [])];
+    // the speaking tracker's watchdog runs again from the correction's start
+    this.cb.onSpeakStarted();
+    await this.next();
   }
 
   get speaking(): boolean {
@@ -81,8 +138,18 @@ export class NuanceSpeaker {
     if (!this.active) return;
     this.active = false;
     this.pending = [];
+    this.correctionDue = false;
     void this.send(HOLD).catch(() => {});
-    this.cb.onLineDone?.({ intended: this.intended, said: this.said.trim(), kind: this.kind, reason });
+    const said = this.said.trim();
+    const match = wordMatch(this.intended, said);
+    const guard = this.caught
+      ? this.caught.startsWith("caught (correction failed)")
+        ? this.caught
+        : `caught (corrected): ${this.caught}`
+      : match < SAID_DIFFERENTLY_BELOW && reason === "completed"
+        ? "said differently"
+        : "ok";
+    this.cb.onLineDone?.({ intended: this.intended, said, kind: this.kind, reason, guard, match, ...(this.firstSaid ? { firstSaid: this.firstSaid } : {}) });
     this.cb.onSpeakStopped(reason);
   }
 
@@ -99,14 +166,35 @@ export class NuanceSpeaker {
         return;
       case "session.output_transcript.delta":
         if (!this.active) return;
+        if (this.correctionDue) return; // words still arriving from the cut line
         this.said += String(ev.delta ?? "");
         if (!this.started) {
           this.started = true;
           this.cb.onSpeakStarted();
         }
+        if (this.guard) {
+          const v = checkSpoken(this.intended, this.correcting ? this.said.replace(/^\s*sorry,? let me correct that\.?\s*/i, "") : this.said);
+          if (!v.ok) this.catchNow(v.reason);
+        }
         return;
       case "session.output_audio.done": {
         const reason = (String(ev.reason ?? "completed") as SpeakEnd) || "completed";
+        // The guard cut the line: now the approved line, exactly
+        if (this.active && this.correctionDue) {
+          void this.correct().catch(() => this.finish("error"));
+          return;
+        }
+        // The recording notice must come out right: checked when the line is over
+        if (this.guard && this.active && reason === "completed" && !this.pending.length && !this.correcting && !this.caught) {
+          const v = checkSpoken(this.intended, this.said, true);
+          if (!v.ok) {
+            this.caught = v.reason;
+            this.firstSaid = this.said.trim();
+            this.cb.log?.({ event: "nuance_guard_caught", reason: v.reason, intended: this.intended, said: this.firstSaid });
+            void this.correct().catch(() => this.finish("error"));
+            return;
+          }
+        }
         // A long line goes out in parts: the next part follows the end of the last
         if (reason === "completed" && this.active && this.pending.length) {
           void this.next().catch(() => this.finish("error"));

@@ -43,12 +43,12 @@ describe("speaking a line", () => {
     await sp.speak(DISCLOSURE_LINE, 1);
     expect(sent[0]).toEqual({ type: "response.create", response: { instructions: `Say exactly these words, nothing before or after: «${DISCLOSURE_LINE}»` } });
     sp.handle({ type: "session.output_transcript.delta", delta: "Before we begin," });
-    sp.handle({ type: "session.output_transcript.delta", delta: " this conversation is being recorded" });
+    sp.handle({ type: "session.output_transcript.delta", delta: DISCLOSURE_LINE.slice("Before we begin,".length) });
     expect(calls).toEqual(["started"]);
     sp.handle({ type: "session.output_audio.done", reason: "completed" });
     expect(calls).toEqual(["started", "stopped:completed"]);
     expect(sent.at(-1)).toMatchObject({ type: "session.floor.hold" });
-    expect(lines[0]).toMatchObject({ kind: "exact", said: "Before we begin, this conversation is being recorded", reason: "completed" });
+    expect(lines[0]).toMatchObject({ kind: "exact", said: DISCLOSURE_LINE, reason: "completed", guard: "ok", match: 1 });
   });
 
   it("a long line goes out in parts: stopped only after the last part", async () => {

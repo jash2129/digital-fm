@@ -50,6 +50,10 @@ export interface LearningReport {
     /** calls with a partner on the call, and how many of those finished the script */
     coupleCalls: number;
     coupleCompleted: number;
+    /** Nuance calls: lines spoken, said differently, caught by the live guard */
+    nuanceLines: number;
+    nuanceDifferent: number;
+    nuanceCaught: number;
   };
   /** per beat: repeat requests, confusion, unclear words, unanswered questions, calls that stopped there */
   byBeat: Record<number, { repeats: number; confusion: number; unclear: number; unanswered: number; endedHere: number }>;
@@ -126,6 +130,7 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
   }
 
   const real = calls.filter((c) => c.turns > 0);
+  const nuanceRows = logs.flatMap((l) => ((l.turnLogs ?? []) as unknown as Array<Record<string, unknown>>).filter((e) => e.event === "nuance_line")) as Array<{ guard?: string }>;
   const sorted = [...latencies].sort((a, b) => a - b);
   const totals = {
     calls: calls.length,
@@ -136,6 +141,9 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
     bargeIns: real.reduce((a, c) => a + c.bargeIns, 0),
     avgLatencyMs: sorted.length ? Math.round(sorted.reduce((a, b) => a + b, 0) / sorted.length) : null,
     p90LatencyMs: pct(sorted, 0.9),
+    nuanceLines: nuanceRows.length,
+    nuanceDifferent: nuanceRows.filter((l) => l.guard === "said differently").length,
+    nuanceCaught: nuanceRows.filter((l) => String(l.guard ?? "").startsWith("caught")).length,
     coupleCalls: real.filter((c) => c.people >= 2).length,
     coupleCompleted: real.filter((c) => c.people >= 2 && c.completed).length,
   };
@@ -150,6 +158,7 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
   for (const r of stops.slice(0, 2)) findings.push(`${r.endedHere} call(s) stopped at Beat ${r.beat}.`);
   if (real.length && totals.cutOffs / real.length >= CUTOFF_RATE_ACTION) findings.push(`Max cut customers off mid-sentence ${totals.cutOffs} time(s) in ${real.length} call(s).`);
   if (totals.p90LatencyMs && totals.p90LatencyMs > 3000) findings.push(`Slow replies: 1 in 10 took over ${(totals.p90LatencyMs / 1000).toFixed(1)} s.`);
+  if (totals.nuanceLines) findings.push(`Nuance avatar: ${totals.nuanceLines} line(s) spoken, ${totals.nuanceDifferent} said differently, ${totals.nuanceCaught} caught and corrected by the live guard.`);
   if (totals.coupleCalls) findings.push(`${totals.coupleCalls} call(s) had a partner on the call; ${totals.coupleCompleted} of them finished the script.`);
   if (totals.zeroTurnCalls) findings.push(`${totals.zeroTurnCalls} call(s) had no customer turns (connection or microphone).`);
   const notApplied = coaching.filter((c) => c.notApplied);
