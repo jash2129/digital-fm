@@ -315,30 +315,42 @@ async function endStaleNuanceCall(): Promise<void> {
  * long-poll until "admitted" (LiveKit URL and token). The poll keeps running for the whole call.
  */
 export async function openNuanceCall(cb: NuanceSpeakerCallbacks, opts: { maxSessionSeconds?: number } = {}): Promise<NuanceCall> {
-  const tokRes = await fetch("/api/nuance/session", { method: "POST" });
-  if (tokRes.status === 401) throw Object.assign(new Error("not signed in"), { status: 401 });
-  const tok = (await tokRes.json().catch(() => ({}))) as { token?: string; error?: string };
-  if (!tokRes.ok || !tok.token) throw new Error(tok.error || `Nuance session failed (${tokRes.status})`);
-  const st = tok.token;
-
-  // One Nuance call at a time on this account: a call left open (a reload, a tab closed mid-call, a start
-  // that failed half way) blocks the next one with a 429. End it first, and wait and retry once on a 429.
-  await endStaleNuanceCall();
-  const create = () =>
-    fetch(`${NUANCE_API}/conversation`, {
+  // A session token works once: every try at a conversation gets a new one
+  const newToken = async (): Promise<string> => {
+    const tokRes = await fetch("/api/nuance/session", { method: "POST" });
+    if (tokRes.status === 401) throw Object.assign(new Error("not signed in"), { status: 401 });
+    const tok = (await tokRes.json().catch(() => ({}))) as { token?: string; error?: string };
+    if (!tokRes.ok || !tok.token) throw new Error(tok.error || `Nuance session failed (${tokRes.status})`);
+    return tok.token;
+  };
+  let st = "";
+  const create = async () => {
+    st = await newToken();
+    const res = await fetch(`${NUANCE_API}/conversation`, {
       method: "POST",
       headers: { Authorization: `Bearer ${st}`, "Content-Type": "application/json" },
       body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, max_session_seconds: opts.maxSessionSeconds ?? 3600 }),
     });
-  let convRes = await create();
-  if (convRes.status === 429) {
-    cb.log?.({ event: "nuance_busy_retry" });
+    const body = (await res.json().catch(() => ({}))) as { id?: string; detail?: string; code?: string; error?: { code?: string; message?: string } };
+    return { res, body };
+  };
+
+  // One Nuance call at a time on this account (409 concurrency_limit): a call left open (a reload, a tab
+  // closed mid-call, a start that failed half way) blocks the next one. End it first; on a 409 wait and
+  // retry once with a new token.
+  await endStaleNuanceCall();
+  let { res: convRes, body: conv } = await create();
+  if (convRes.status === 409 || convRes.status === 429) {
+    cb.log?.({ event: "nuance_busy_retry", status: convRes.status, code: conv.code, detail: conv.detail });
     await new Promise((res) => setTimeout(res, NUANCE_BUSY_RETRY_MS));
-    convRes = await create();
+    ({ res: convRes, body: conv } = await create());
   }
-  const conv = (await convRes.json().catch(() => ({}))) as { id?: string; error?: { code?: string } };
-  if (convRes.status === 429) throw new Error("Another Nuance call is still open on this account (one at a time). Wait a few seconds and try again.");
-  if (!convRes.ok || !conv.id) throw new Error(`Nuance conversation refused (${conv.error?.code ?? convRes.status})`);
+  if (!convRes.ok || !conv.id) {
+    const why = conv.detail || conv.error?.message || conv.code || conv.error?.code || "";
+    cb.log?.({ event: "nuance_conversation_refused", status: convRes.status, code: conv.code ?? conv.error?.code, detail: why });
+    if (convRes.status === 409) throw new Error("Another Nuance call is still open on this account (one at a time). Wait a minute and try again.");
+    throw new Error(`Nuance conversation refused (${convRes.status})${why ? `: ${why}` : ""}`);
+  }
   const conversationId = conv.id;
   rememberNuanceCall(conversationId);
   // the tab closes or reloads mid-call: end the conversation so the next call is not blocked
