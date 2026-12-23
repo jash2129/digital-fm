@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Room, RoomEvent, Track, RemoteTrack, RemoteParticipant } from "livekit-client";
+import { chooseAvatarProvider } from "@/lib/avatar-provider";
+import { openNuanceCall, type NuanceCall } from "@/lib/nuance-client";
 import { DigitalFourSquareMenu } from "./digital-four-square-menu";
 import WarrantyTermsPage from "@/app/content/warranty-terms/page";
 import CostBreakdownPage from "@/app/content/cost-breakdown/page";
@@ -181,6 +183,11 @@ export function LiveAvatarDemo() {
   const inCallExtraMsRef = useRef(0);
   // Words per speaker since the last turn was sent (Deepgram speaker detection; couples on the call)
   const turnSpeakersRef = useRef<Map<number, number>>(new Map());
+  // Nuance Live as the avatar (?avatar=nuance / NEXT_PUBLIC_AVATAR_PROVIDER): Max's lines go to it as
+  // instructions (src/lib/nuance-client.ts). Null on a HeyGen call.
+  const nuanceRef = useRef<NuanceCall | null>(null);
+  // The beat of Max's latest reply: decides how strictly Nuance must keep his words
+  const beatIdRef = useRef(0);
   const currentTurnTimingRef = useRef<{
     turnId: number;
     userInput: string;
@@ -451,6 +458,17 @@ export function LiveAvatarDemo() {
   };
 
   const publishAvatarCommand = async (cmd: AvatarCommand) => {
+    const nuance = nuanceRef.current;
+    if (nuance) {
+      // Nuance: speak = instructions (exact / own words), interrupt = stop now; posture commands do not exist
+      if (cmd.type === "speak_text") {
+        const sent = await nuance.speaker.speak(cmd.text, beatIdRef.current);
+        if (!sent) throw new Error("nothing to say");
+      } else if (cmd.type === "interrupt") await nuance.speaker.interrupt();
+      if (cmd.type === "stop_listening") isListeningRef.current = false;
+      if (cmd.type === "start_listening") isListeningRef.current = true;
+      return;
+    }
     const room = roomRef.current;
     if (!room) throw new Error("no LiveKit room");
     const name = `avatar.${cmd.type}`;
@@ -725,6 +743,7 @@ export function LiveAvatarDemo() {
         if (data.learnedSettings) learnedRef.current = data.learnedSettings;
 
         if (data.currentBeatId !== undefined) {
+          beatIdRef.current = Number(data.currentBeatId) || 0;
           setCurrentBeat({
             id: data.currentBeatId,
             label: data.beatLabel || `Beat ${data.currentBeatId}`,
@@ -1376,19 +1395,88 @@ export function LiveAvatarDemo() {
     setDailyRate(4.0);
 
     try {
-      // Step 1: Create session via our server route
-      const res = await fetch("/api/heygen/session", { method: "POST" });
-      // Not signed in yet (DEMO_API_TOKEN): send the tester to the sign-in page, which brings them back
-      if (res.status === 401) {
-        window.location.href = `/auth?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
-        return;
-      }
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.error || "Failed to initialize HeyGen LiveAvatar session.");
-      }
+      // Max starting / finishing a line: the same handling for HeyGen's events and Nuance's
+      const onAvatarStartedTalking = () => {
+        recordAvatarAudioStarted();
+        voiceRef.current?.tracker.onStarted();
+        turnControllerRef.current?.onAvatarAudio();
+      };
+      const onAvatarStoppedTalking = () => {
+        // Flag, timers, unmute and the pending-transcript replay all follow from this
+        voiceRef.current?.tracker.onStopped();
+        // At a wait beat, 7 s of customer silence now gets a prompt
+        turnControllerRef.current?.onAvatarFinished(lastBeatTypeRef.current);
 
-      const session = await res.json();
+        // Put avatar in attentive listening / head-nod state while waiting for user response
+        void voiceRef.current?.queue.startListening().catch(() => {});
+
+        // Continue beats pause the learned pause (default CONTINUE_PAUSE_MS, 1.5 s). If the customer does not speak, send next beat.
+        const pauseMs = learnedRef.current.continuePauseMs || CONTINUE_PAUSE_MS;
+        if (lastBeatTypeRef.current === "continue" && isConnectedRef.current && !isUserSpeakingRef.current) {
+          if (continuePauseTimerRef.current) clearTimeout(continuePauseTimerRef.current);
+          console.log(`[beat-controller] Continue beat finished. Pausing ${pauseMs}ms before auto-advancing to next beat...`);
+          continuePauseTimerRef.current = setTimeout(() => {
+            if (isConnectedRef.current && !isUserSpeakingRef.current && !isGrokProcessingRef.current) {
+              console.log(`[beat-controller] ${pauseMs}ms pause elapsed without user speech. Advancing to next beat!`);
+              turnControllerRef.current?.onTranscript("proceed");
+            }
+          }, pauseMs);
+        }
+      };
+
+      // Step 1: Create the avatar session: HeyGen (default) or Nuance Live (?avatar=nuance)
+      const provider = chooseAvatarProvider(window.location.search, process.env.NEXT_PUBLIC_AVATAR_PROVIDER);
+      let nuanceReady: () => void = () => {};
+      const nuanceReadyPromise = new Promise<void>((resolve) => {
+        nuanceReady = resolve;
+      });
+      let session: any;
+      if (provider === "nuance") {
+        let call: NuanceCall;
+        try {
+          call = await openNuanceCall({
+            onSpeakStarted: onAvatarStartedTalking,
+            onSpeakStopped: () => {
+              // After a barge-in the tracker is already reset; a late "done" changes nothing
+              if (voiceRef.current?.tracker.speaking) onAvatarStoppedTalking();
+            },
+            onReady: () => nuanceReady(),
+            onEnded: (reason) => {
+              logTurnEvent({ ts: new Date().toISOString(), event: "nuance_ended", reason });
+              if (isConnectedRef.current && reason !== "close_requested") setError(`The Nuance avatar ended the call (${reason}).`);
+            },
+            onLineDone: (line) => logTurnEvent({ ts: new Date().toISOString(), event: "nuance_line", ...line }),
+            log: (e) => logTurnEvent({ ts: new Date().toISOString(), ...e }),
+          });
+        } catch (err: any) {
+          if (err?.status === 401) {
+            window.location.href = `/auth?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+            return;
+          }
+          throw err;
+        }
+        nuanceRef.current = call;
+        session = {
+          sessionId: `nuance_${call.conversationId}`,
+          sessionToken: null,
+          avatarName: "Max (Nuance)",
+          livekitUrl: call.livekitUrl,
+          livekitClientToken: call.roomToken,
+        };
+      } else {
+        nuanceRef.current = null;
+        const res = await fetch("/api/heygen/session", { method: "POST" });
+        // Not signed in yet (DEMO_API_TOKEN): send the tester to the sign-in page, which brings them back
+        if (res.status === 401) {
+          window.location.href = `/auth?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+          return;
+        }
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.error || "Failed to initialize HeyGen LiveAvatar session.");
+        }
+        session = await res.json();
+      }
       setSessionToken(session.sessionToken);
       const activeSessionId = session.sessionId || `heygen_${Date.now()}`;
       setSessionId(activeSessionId);
@@ -1488,6 +1576,8 @@ export function LiveAvatarDemo() {
 
       let greetingSent = false;
       const triggerSpokenGreeting = (delay = 1800) => {
+        // Nuance: only once its session started and its input is muted (see below)
+        if (nuanceRef.current && !nuanceRef.current.speaker.ready) return;
         if (greetingSent) return;
         greetingSent = true;
         setTimeout(() => {
@@ -1522,6 +1612,11 @@ export function LiveAvatarDemo() {
       });
 
       room.on(RoomEvent.DataReceived, (payload: Uint8Array, _, __, topic?: string) => {
+        // Nuance: its own events and clock pings (speaking start / stop come back through the callbacks)
+        if (nuanceRef.current) {
+          nuanceRef.current.onData(payload, topic);
+          return;
+        }
         try {
           const parsed = JSON.parse(new TextDecoder().decode(payload));
           console.log("[liveavatar event]", topic, parsed);
@@ -1531,9 +1626,7 @@ export function LiveAvatarDemo() {
             ev.includes("started_speaking") ||
             ev.includes("speak_started")
           ) {
-            recordAvatarAudioStarted();
-            voiceRef.current?.tracker.onStarted();
-            turnControllerRef.current?.onAvatarAudio();
+            onAvatarStartedTalking();
           } else if (
             ev.includes("stop_talking") ||
             ev.includes("stopped_speaking") ||
@@ -1541,26 +1634,7 @@ export function LiveAvatarDemo() {
             ev.includes("speak_ended") ||
             ev.includes("talking_stop")
           ) {
-            // Flag, timers, unmute and the pending-transcript replay all follow from this
-            voiceRef.current?.tracker.onStopped();
-            // At a wait beat, 7 s of customer silence now gets a prompt
-            turnControllerRef.current?.onAvatarFinished(lastBeatTypeRef.current);
-
-            // Put avatar in attentive listening / head-nod state while waiting for user response
-            void voiceRef.current?.queue.startListening().catch(() => {});
-
-            // Continue beats pause the learned pause (default CONTINUE_PAUSE_MS, 1.5 s). If the customer does not speak, send next beat.
-            const pauseMs = learnedRef.current.continuePauseMs || CONTINUE_PAUSE_MS;
-            if (lastBeatTypeRef.current === "continue" && isConnectedRef.current && !isUserSpeakingRef.current) {
-              if (continuePauseTimerRef.current) clearTimeout(continuePauseTimerRef.current);
-              console.log(`[beat-controller] Continue beat finished. Pausing ${pauseMs}ms before auto-advancing to next beat...`);
-              continuePauseTimerRef.current = setTimeout(() => {
-                if (isConnectedRef.current && !isUserSpeakingRef.current && !isGrokProcessingRef.current) {
-                  console.log(`[beat-controller] ${pauseMs}ms pause elapsed without user speech. Advancing to next beat!`);
-                  turnControllerRef.current?.onTranscript("proceed");
-                }
-              }, pauseMs);
-            }
+            onAvatarStoppedTalking();
           }
         } catch {
           // non-json
@@ -1578,6 +1652,12 @@ export function LiveAvatarDemo() {
       });
 
       await room.connect(session.livekitUrl, session.livekitClientToken);
+      if (nuanceRef.current) {
+        // A silent mic (Nuance needs one to start; our Deepgram does the listening). When its session
+        // starts, its input is muted and the floor held, then Max greets the customer.
+        await nuanceRef.current.attach(room as unknown as Parameters<NuanceCall["attach"]>[0], Track.Source.Microphone);
+        void nuanceReadyPromise.then(() => triggerSpokenGreeting(300));
+      }
       // Warm the chat route so the first real turn is not a cold start (live call: 3.1 s first turn)
       void fetch("/api/chat/grok", {
         method: "POST",
@@ -1741,6 +1821,10 @@ export function LiveAvatarDemo() {
       } catch {}
     }
 
+    if (nuanceRef.current) {
+      await nuanceRef.current.close().catch(() => {});
+      nuanceRef.current = null;
+    }
     if (roomRef.current) {
       roomRef.current.disconnect();
       roomRef.current = null;

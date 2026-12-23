@@ -76,8 +76,16 @@ Next.js app (`tavus-avatar/`) for an AWS Summit Sydney booth demo. Real-time con
   Beat 1 and 22+, own-words for explanations, free for short acknowledgements; split under 2,000 chars).
   `src/lib/nuance-api.ts` + `POST /api/nuance/session` give the browser a short-lived `st_` token (the
   `nk_` key never leaves the server); `DELETE` ends a conversation. Phase 0 spike: `docs/NUANCE-PHASE0.md`.
-  Phase 1 (server) done 2026-12-23; the call-screen adapter (Phase 2) and the live guard (Phase 3) are next.
-  `/api/health` shows `avatarDefault` and `nuanceKey`. `src/lib/nuance.test.ts`.
+  Phase 1 (server) done 2026-12-23. Phase 2 (call screen, 2026-12-23): `src/lib/nuance-client.ts`
+  (`openNuanceCall`: token -> `POST /conversation` -> events long-poll until `admitted` -> LiveKit room;
+  a silent mic track; clock-sync pongs; `NuanceSpeaker`: input muted + floor held at `session.started`,
+  `speak` -> `response.create` per instruction part, first `output_transcript.delta` = started,
+  `output_audio.done` = stopped, the floor re-held after every line, barge-in -> `output_audio.interrupt`).
+  `liveavatar-demo.tsx` branches only in four places (session start, `publishAvatarCommand`,
+  `DataReceived`, end); HeyGen's start/stop handling moved unchanged into `onAvatarStartedTalking` /
+  `onAvatarStoppedTalking`, shared by both. Each Nuance line is logged (`nuance_line`: intended, said,
+  kind). Test link: `/?avatar=nuance`. Not yet tried in a real browser call. Next: the live guard (Phase 3).
+  `/api/health` shows `avatarDefault` and `nuanceKey`. `src/lib/nuance.test.ts`, `src/lib/nuance-client.test.ts`.
 - `SENTRY_DSN` - optional. Every error (uncaught route errors via `src/instrumentation.ts`
   `onRequestError`, the turn API's caught failures, and call-screen errors sent to `/api/client-error`)
   goes through `src/lib/error-report.ts`: always one JSON `"event":"error"` log line, and with this set,
