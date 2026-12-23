@@ -1,5 +1,5 @@
 import "server-only";
-import { randomUUID } from "crypto";
+// globalThis.crypto (Node 19+ and the edge runtime): the dev server also bundles this file for the edge, where "crypto" cannot be imported
 
 /**
  * One place every server and call-screen error goes. Always one JSON log line (`"event":"error"`, in
@@ -63,7 +63,7 @@ export function sentryEnvelope(error: unknown, ctx: ErrorContext, eventId: strin
 
 export async function reportError(error: unknown, ctx: ErrorContext, fetchImpl: typeof fetch = fetch): Promise<void> {
   const d = describe(error);
-  const eventId = randomUUID().replace(/-/g, "");
+  const eventId = globalThis.crypto.randomUUID().replace(/-/g, "");
   console.error(
     JSON.stringify({ event: "error", id: eventId, source: ctx.source, where: ctx.where, sessionId: ctx.sessionId, type: d.type, message: d.message.slice(0, 500), ...(ctx.extra ?? {}) })
   );
