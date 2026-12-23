@@ -6,6 +6,7 @@ import { isAISpeechEnabled } from "@/lib/ai-speech";
 import { isFreeAIEnabled } from "@/lib/free-ai";
 import { defaultSttEngine } from "@/lib/deepgram-stt";
 import { mintDeepgramToken } from "@/lib/deepgram-token";
+import { defaultAvatarProvider } from "@/lib/avatar-provider";
 
 // What this deployment can reach, for setup checks: open /api/health in a signed-in browser, or
 // /api/health?session=<call id> to check one call's log. Yes/no answers and variable NAMES only,
@@ -25,6 +26,9 @@ export async function GET(request: Request) {
     callLogWebhook: set("CALL_LOG_WEBHOOK_URL"),
     callLogSecret: set("CALL_LOG_SECRET"),
     heygenKey: set("HEYGEN_API_KEY"),
+    // The avatar a call uses with no ?avatar= in its URL, and whether Nuance Live can be used
+    avatarDefault: defaultAvatarProvider(process.env.NEXT_PUBLIC_AVATAR_PROVIDER),
+    nuanceKey: set("NUANCE_API_KEY"),
     aiKey: set("XAI_API_KEY") || set("OPENAI_API_KEY"),
     // Errors always go to the logs as JSON lines; with SENTRY_DSN set, to Sentry too
     errorTracking: set("SENTRY_DSN") ? "sentry" : "logs only",

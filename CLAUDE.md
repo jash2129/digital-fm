@@ -69,6 +69,15 @@ Next.js app (`tavus-avatar/`) for an AWS Summit Sydney booth demo. Real-time con
   deleted voice) the session falls back to the avatar's own voice and logs `custom_voice_refused`.
   HeyGen still lip-syncs. `ELEVENLABS_API_KEY` (from `npx @elevenlabs/cli onboard init`, in `.env.local`)
   is only needed to bind a voice; the app itself does not call ElevenLabs.
+- `NUANCE_API_KEY` / `NEXT_PUBLIC_AVATAR_PROVIDER` - optional; Nuance Live as a second avatar next to
+  HeyGen (default `heygen`; `?avatar=nuance` per call; `src/lib/avatar-provider.ts`). Option B: Max's
+  controller decides every line, our Deepgram listens, Nuance's input stays muted and it only speaks
+  instructions (`src/lib/nuance-instructions.ts`: exact for prices / numbers / the recording notice /
+  Beat 1 and 22+, own-words for explanations, free for short acknowledgements; split under 2,000 chars).
+  `src/lib/nuance-api.ts` + `POST /api/nuance/session` give the browser a short-lived `st_` token (the
+  `nk_` key never leaves the server); `DELETE` ends a conversation. Phase 0 spike: `docs/NUANCE-PHASE0.md`.
+  Phase 1 (server) done 2026-12-23; the call-screen adapter (Phase 2) and the live guard (Phase 3) are next.
+  `/api/health` shows `avatarDefault` and `nuanceKey`. `src/lib/nuance.test.ts`.
 - `SENTRY_DSN` - optional. Every error (uncaught route errors via `src/instrumentation.ts`
   `onRequestError`, the turn API's caught failures, and call-screen errors sent to `/api/client-error`)
   goes through `src/lib/error-report.ts`: always one JSON `"event":"error"` log line, and with this set,
