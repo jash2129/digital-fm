@@ -25,6 +25,36 @@ export function numberTokens(text: string): string[] {
   return out;
 }
 
+/**
+ * Every whole number said, as runs of number words ("two thousand twenty six" is one run, "four" another).
+ * The live guard compares runs, not single words: "two thousand dollars" is new even when the line
+ * already says "2026" (two thousand twenty six). `open` = the text may still be arriving: its last run
+ * is returned separately, as it may be the start of a longer number.
+ */
+export function numberRuns(text: string): string[] {
+  const w = words(text);
+  const runs: string[] = [];
+  let cur: string[] = [];
+  w.forEach((x, i) => {
+    const isNum = /^\d/.test(x) || (x === "one" ? UNIT_AFTER_ONE.test(w[i + 1] ?? "") : NUMBER_WORDS.has(x));
+    if (isNum) cur.push(x);
+    else if (cur.length) {
+      runs.push(cur.join(" "));
+      cur = [];
+    }
+  });
+  if (cur.length) runs.push(cur.join(" "));
+  return runs;
+}
+
+/** True when the text ends inside a number run (its last word is a number word; a lone last "one"
+ * is not a number yet, see UNIT_AFTER_ONE) */
+export function endsInNumber(text: string): boolean {
+  const w = words(text);
+  const x = w[w.length - 1];
+  return !!x && (/^\d/.test(x) || (NUMBER_WORDS.has(x) && x !== "one"));
+}
+
 // Never added by the AI unless the approved text already says it
 const RISKY: Array<[string, RegExp]> = [
   ["money", /\$|\bdollars?\b|\bcents?\b|%|\bpercent\b/],

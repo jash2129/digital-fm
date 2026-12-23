@@ -7,7 +7,7 @@
 //   - the recording notice changed (checked when the line ends)      -> say it again exactly
 // It cannot stop a mistake before it starts: it cuts Max off within about a word and has him say the
 // approved line exactly. Pure: runs in the browser and in tests.
-import { numberTokens, addedRisk, words } from "./speech-checks";
+import { numberTokens, numberRuns, endsInNumber, addedRisk, words } from "./speech-checks";
 import { DISCLOSURE_RE } from "./max-lines";
 
 export type GuardVerdict = { ok: true } | { ok: false; reason: string };
@@ -51,6 +51,20 @@ export function checkSpoken(intended: string, saidSoFar: string, final = false):
   if (!said.trim()) return { ok: true };
   const allowed = new Set(numberTokens(spellNumbers(intended)));
   for (const n of numberTokens(said)) if (!allowed.has(n)) return { ok: false, reason: `new number "${n}"` };
+  // Whole numbers: each must be one the line says, and no more often than it says it ("two thousand"
+  // is new in a line that only says "2026"; "four" twice where the line says it once is a swapped price)
+  const left = new Map<string, number>();
+  const intendedRuns = numberRuns(spellNumbers(intended));
+  for (const r of intendedRuns) left.set(r, (left.get(r) ?? 0) + 1);
+  const saidRuns = numberRuns(said);
+  // the last run may still be growing ("two thousand" before "twenty six"): it only has to start a number the line says
+  const open = !final && endsInNumber(said) ? saidRuns.pop() : undefined;
+  for (const r of saidRuns) {
+    const n = left.get(r) ?? 0;
+    if (n <= 0) return { ok: false, reason: `new number "${r}"` };
+    left.set(r, n - 1);
+  }
+  if (open && ![...left].some(([r, n]) => n > 0 && (r === open || r.startsWith(`${open} `)))) return { ok: false, reason: `new number "${open}"` };
   const risk = addedRisk(said, intended);
   if (risk) return { ok: false, reason: risk };
   if (final && DISCLOSURE_RE.test(intended) && !DISCLOSURE_RE.test(said)) return { ok: false, reason: "recording notice changed" };

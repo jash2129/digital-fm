@@ -32,6 +32,17 @@ export interface CallSummary {
   coachingNotes: number;
   /** people on the call (2 = a partner joined) */
   people: number;
+  /** which avatar spoke for Max (Nuance calls have a nuance_ session id or nuance_line logs) */
+  avatar: "heygen" | "nuance";
+}
+
+/** HeyGen next to Nuance (Phase 4): the same Max, a different avatar */
+export interface AvatarStats {
+  calls: number;
+  completed: number;
+  avgTurns: number;
+  avgLatencyMs: number | null;
+  bargeIns: number;
 }
 
 export interface LearningReport {
@@ -54,6 +65,8 @@ export interface LearningReport {
     nuanceLines: number;
     nuanceDifferent: number;
     nuanceCaught: number;
+    /** per avatar, calls with customer turns only */
+    byAvatar: Record<"heygen" | "nuance", AvatarStats>;
   };
   /** per beat: repeat requests, confusion, unclear words, unanswered questions, calls that stopped there */
   byBeat: Record<number, { repeats: number; confusion: number; unclear: number; unanswered: number; endedHere: number }>;
@@ -65,6 +78,17 @@ export interface LearningReport {
 
 const beatRow = () => ({ repeats: 0, confusion: 0, unclear: 0, unanswered: 0, endedHere: 0 });
 const pct = (sorted: number[], p: number) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] : null);
+
+function avatarStats(cs: CallSummary[]): AvatarStats {
+  const lat = cs.map((c) => c.avgLatencyMs).filter((x): x is number => x != null);
+  return {
+    calls: cs.length,
+    completed: cs.filter((c) => c.completed).length,
+    avgTurns: cs.length ? Math.round(cs.reduce((a, c) => a + c.turns, 0) / cs.length) : 0,
+    avgLatencyMs: lat.length ? Math.round(lat.reduce((a, b) => a + b, 0) / lat.length) : null,
+    bargeIns: cs.reduce((a, c) => a + c.bargeIns, 0),
+  };
+}
 
 /** The report for these calls (no side effects; the nightly run applies `actions`) */
 export function buildReport(logs: StoredCallLog[]): LearningReport {
@@ -126,6 +150,7 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
       avgLatencyMs: callLatencies.length ? Math.round(callLatencies.reduce((a, b) => a + b, 0) / callLatencies.length) : null,
       coachingNotes: (log.trainerFeedback ?? []).length,
       people: coupleStats(log).people,
+      avatar: log.sessionId?.startsWith("nuance_") || (turnLogs as unknown as Array<Record<string, unknown>>).some((e) => e.event === "nuance_line") ? "nuance" : "heygen",
     });
   }
 
@@ -146,6 +171,7 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
     nuanceCaught: nuanceRows.filter((l) => String(l.guard ?? "").startsWith("caught")).length,
     coupleCalls: real.filter((c) => c.people >= 2).length,
     coupleCompleted: real.filter((c) => c.people >= 2 && c.completed).length,
+    byAvatar: { heygen: avatarStats(real.filter((c) => c.avatar === "heygen")), nuance: avatarStats(real.filter((c) => c.avatar === "nuance")) },
   };
 
   const findings: string[] = [];
@@ -159,6 +185,11 @@ export function buildReport(logs: StoredCallLog[]): LearningReport {
   if (real.length && totals.cutOffs / real.length >= CUTOFF_RATE_ACTION) findings.push(`Max cut customers off mid-sentence ${totals.cutOffs} time(s) in ${real.length} call(s).`);
   if (totals.p90LatencyMs && totals.p90LatencyMs > 3000) findings.push(`Slow replies: 1 in 10 took over ${(totals.p90LatencyMs / 1000).toFixed(1)} s.`);
   if (totals.nuanceLines) findings.push(`Nuance avatar: ${totals.nuanceLines} line(s) spoken, ${totals.nuanceDifferent} said differently, ${totals.nuanceCaught} caught and corrected by the live guard.`);
+  const { heygen: h, nuance: n } = totals.byAvatar;
+  if (h.calls && n.calls)
+    findings.push(
+      `HeyGen vs Nuance: ${h.calls} vs ${n.calls} call(s); finished ${h.completed} vs ${n.completed}; average reply ${h.avgLatencyMs ?? "-"} ms vs ${n.avgLatencyMs ?? "-"} ms; barge-ins ${h.bargeIns} vs ${n.bargeIns}.`
+    );
   if (totals.coupleCalls) findings.push(`${totals.coupleCalls} call(s) had a partner on the call; ${totals.coupleCompleted} of them finished the script.`);
   if (totals.zeroTurnCalls) findings.push(`${totals.zeroTurnCalls} call(s) had no customer turns (connection or microphone).`);
   const notApplied = coaching.filter((c) => c.notApplied);

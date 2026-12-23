@@ -114,6 +114,14 @@ describe("the nightly report", () => {
     expect(currentSettings().history.at(-1)).toMatchObject({ source: "signals" });
   });
 
+  it("HeyGen and Nuance calls are counted apart (Phase 4)", () => {
+    const r = buildReport([call("heygen_1"), call("nuance_abc", { lastBeat: 14 }), call("nuance_def")]);
+    expect(r.calls.map((c) => c.avatar)).toEqual(["heygen", "nuance", "nuance"]);
+    expect(r.totals.byAvatar.heygen).toMatchObject({ calls: 1, completed: 1 });
+    expect(r.totals.byAvatar.nuance).toMatchObject({ calls: 2, completed: 1 });
+    expect(r.findings.join(" ")).toMatch(/HeyGen vs Nuance: 1 vs 2 call/);
+  });
+
   it("no change from one call, or when nobody was cut off", async () => {
     expect(await applySignals(buildReport([call("a", { cutOffs: 5 })]))).toHaveLength(0);
     expect(await applySignals(buildReport([call("a"), call("b"), call("c")]))).toHaveLength(0);
