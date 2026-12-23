@@ -270,6 +270,46 @@ export interface NuanceCall {
   close: () => Promise<void>;
 }
 
+/** Wait before the one retry when Nuance says another call is still open (429) */
+export const NUANCE_BUSY_RETRY_MS = 4000;
+const OPEN_CALL_KEY = "nuance-open-call";
+
+function rememberNuanceCall(id: string): void {
+  try {
+    localStorage.setItem(OPEN_CALL_KEY, id);
+  } catch {
+    // private mode: no memory, the 429 retry still helps
+  }
+}
+
+/** Ends a conversation through our server (it holds the key); keepalive so it survives the tab closing */
+function endNuanceCallOnServer(conversationId: string, pageClosing = false): void {
+  try {
+    if (localStorage.getItem(OPEN_CALL_KEY) === conversationId) localStorage.removeItem(OPEN_CALL_KEY);
+  } catch {
+    // ignore
+  }
+  void fetch("/api/nuance/session", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ conversationId }),
+    keepalive: pageClosing,
+  }).catch(() => {});
+}
+
+/** A conversation this browser opened and never ended (a reload mid-call): end it before a new one */
+async function endStaleNuanceCall(): Promise<void> {
+  let id: string | null = null;
+  try {
+    id = localStorage.getItem(OPEN_CALL_KEY);
+    localStorage.removeItem(OPEN_CALL_KEY);
+  } catch {
+    return;
+  }
+  if (!id) return;
+  await fetch("/api/nuance/session", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId: id }) }).catch(() => {});
+}
+
 /**
  * Starts a Nuance conversation: a session token from our server, POST /conversation, then the events
  * long-poll until "admitted" (LiveKit URL and token). The poll keeps running for the whole call.
@@ -281,14 +321,29 @@ export async function openNuanceCall(cb: NuanceSpeakerCallbacks, opts: { maxSess
   if (!tokRes.ok || !tok.token) throw new Error(tok.error || `Nuance session failed (${tokRes.status})`);
   const st = tok.token;
 
-  const convRes = await fetch(`${NUANCE_API}/conversation`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${st}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, max_session_seconds: opts.maxSessionSeconds ?? 3600 }),
-  });
+  // One Nuance call at a time on this account: a call left open (a reload, a tab closed mid-call, a start
+  // that failed half way) blocks the next one with a 429. End it first, and wait and retry once on a 429.
+  await endStaleNuanceCall();
+  const create = () =>
+    fetch(`${NUANCE_API}/conversation`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${st}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, max_session_seconds: opts.maxSessionSeconds ?? 3600 }),
+    });
+  let convRes = await create();
+  if (convRes.status === 429) {
+    cb.log?.({ event: "nuance_busy_retry" });
+    await new Promise((res) => setTimeout(res, NUANCE_BUSY_RETRY_MS));
+    convRes = await create();
+  }
   const conv = (await convRes.json().catch(() => ({}))) as { id?: string; error?: { code?: string } };
+  if (convRes.status === 429) throw new Error("Another Nuance call is still open on this account (one at a time). Wait a few seconds and try again.");
   if (!convRes.ok || !conv.id) throw new Error(`Nuance conversation refused (${conv.error?.code ?? convRes.status})`);
   const conversationId = conv.id;
+  rememberNuanceCall(conversationId);
+  // the tab closes or reloads mid-call: end the conversation so the next call is not blocked
+  const onPageHide = () => endNuanceCallOnServer(conversationId, true);
+  window.addEventListener("pagehide", onPageHide);
 
   let room: NuanceRoomLike | null = null;
   const enc = new TextEncoder();
@@ -333,7 +388,13 @@ export async function openNuanceCall(cb: NuanceSpeakerCallbacks, opts: { maxSess
     }
   })();
   const timeout = setTimeout(() => rejectAdmitted(new Error("Nuance did not admit the call within 60 s")), 60_000);
-  const adm = await admitted.finally(() => clearTimeout(timeout));
+  const adm = await admitted.finally(() => clearTimeout(timeout)).catch((err) => {
+    // never admitted: end it, or it blocks the next call
+    abort.abort();
+    window.removeEventListener("pagehide", onPageHide);
+    endNuanceCallOnServer(conversationId);
+    throw err;
+  });
 
   return {
     conversationId,
@@ -383,7 +444,8 @@ export async function openNuanceCall(cb: NuanceSpeakerCallbacks, opts: { maxSess
         // the room may already be gone
       }
       setTimeout(() => abort.abort(), 3000);
-      void fetch("/api/nuance/session", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId }) }).catch(() => {});
+      window.removeEventListener("pagehide", onPageHide);
+      endNuanceCallOnServer(conversationId);
     },
   };
 }

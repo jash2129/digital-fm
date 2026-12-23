@@ -1733,6 +1733,11 @@ export function LiveAvatarDemo() {
       console.error("[LiveAvatar handleStart error]:", err);
       setError(err.message || "Failed to start consultation.");
       setIsConnecting(false);
+      // a Nuance call opened before the failure (e.g. the room did not connect): end it, or it blocks the next call
+      if (nuanceRef.current) {
+        void nuanceRef.current.close().catch(() => {});
+        nuanceRef.current = null;
+      }
     }
   };
 
