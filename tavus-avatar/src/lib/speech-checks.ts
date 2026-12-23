@@ -9,7 +9,17 @@ const NUMBER_WORDS = new Set(
 // "one" is everyday speech ("the one thing"); it counts as a number only before a unit
 const UNIT_AFTER_ONE = /^(year|years|mile|miles|dollar|dollars|cent|cents|month|months|day|days|hundred|thousand|percent|time|times)$/;
 
-export const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+// The script's own spellings of number words (beats.json says "a hundred fourty dollar"): read as the
+// number they are, so "forty" said for "fourty" is not a new number (live Nuance check, 2026-12-23)
+const NUMBER_SPELLINGS: Record<string, string> = { fourty: "forty", ninty: "ninety", fourteeen: "fourteen", ninteen: "nineteen" };
+
+export const words = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => NUMBER_SPELLINGS[w] ?? w);
 export const norm = (t: string) => ` ${words(t).join(" ")} `;
 
 /** Every number said, as digits or words ("sixty thousand" -> sixty, thousand) */

@@ -52,6 +52,12 @@ describe("whole numbers (Phase 4)", () => {
   it("a price said twice where the line says it once is caught", () => {
     expect(checkSpoken("It was four dollars, now it's three dollars a day.", "It was four dollars, now it's four dollars ").ok).toBe(false);
   });
+  it("'forty' said for the script's 'fourty' is not a new number (live check, Beat 18)", () => {
+    const beat18 = "plus thirty-nine dollar for filter plus a hundred fourty dollar for tire rotation every time";
+    expect(checkSpoken(beat18, "plus thirty nine dollar for filter plus a hundred forty dollar for ").ok).toBe(true);
+    expect(checkSpoken(beat18, "plus thirty nine dollar for filter plus a hundred fifty dollar for ").ok).toBe(false);
+  });
+
   it("the line said in full is fine, also at the end", () => {
     expect(checkSpoken(line, line, true).ok).toBe(true);
   });

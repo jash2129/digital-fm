@@ -93,6 +93,12 @@ Next.js app (`tavus-avatar/`) for an AWS Summit Sydney booth demo. Real-time con
   barge-in cancels it. Each `nuance_line` log has `guard` (ok / said differently / caught (corrected) /
   caught (correction failed)), `match` (0..1 word level) and `firstSaid`. The Inspector shows them
   ("Nuance: what Max meant vs what was said"); the nightly report counts them. `src/lib/nuance-guard.test.ts`.
+  Phase 4, testing (2026-12-23, `docs/NUANCE-PHASE4.md`): `scripts/nuance-sim.ts` + `src/lib/paraphrasing-avatar.ts`
+  (a fake Nuance that changes each of Max's lines; `--ai` for AI rewording): every bad change caught and
+  corrected, no fair line stopped. The guard compares whole numbers and their counts (`numberRuns`); the
+  script's "fourty" / "ninty" read as numbers. Live, headless, 44 lines: no fact changed; Nuance fixes the
+  script's grammar even on exact lines; first words ~0.5 s; interrupt ~0.3 s. The nightly report splits
+  HeyGen / Nuance (`totals.byAvatar`). Still to do: real browser calls at `/?avatar=nuance`.
   `/api/health` shows `avatarDefault` and `nuanceKey`. `src/lib/nuance.test.ts`, `src/lib/nuance-client.test.ts`.
 - `SENTRY_DSN` - optional. Every error (uncaught route errors via `src/instrumentation.ts`
   `onRequestError`, the turn API's caught failures, and call-screen errors sent to `/api/client-error`)

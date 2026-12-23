@@ -42,7 +42,28 @@ first words 0.48-0.69 s; a planted "seven dollars" was cut at "seven" (interrupt
 corrected to "four dollars a day"; a planted "cancel any time for a full refund" was cut at "cancel"
 (0.31 s) and corrected; a barge-in stopped Max in 0.28 s.
 
-Full run of all lines: in progress, results to follow.
+Full run (44 lines, 708 s of Nuance time, about $1.20):
+
+| Kind | Lines | Word for word | Said differently | Caught | First words (median / max) |
+|---|---|---|---|---|---|
+| exact | 30 | 23 | 2 | 1 | 0.49 s / 0.58 s |
+| own words (close) | 13 | 12 | 1 | 0 | 0.50 s / 0.76 s |
+| free | 1 | 1 | 0 | 0 | 0.42 s |
+
+- **Planted mistakes, real Nuance:** wrong price cut at "seven" (interrupt 0.30 s), risky claim cut at
+  "cancel" (0.30 s), both corrected word for word. Barge-in: stopped in 0.28 s.
+- **"Said differently" = Nuance fixed the script's grammar**, even on exact lines, never a fact: "the
+  vehicle break down" -> "breaks down", "the manufacturer reserve" -> "reserves", "in owner" -> "an
+  owner", "breake down" -> "breakdown" (Beats 11, 12, 13, 14, 16, 17, 20; match 0.78-0.96). No price,
+  number or claim changed in any of the 44 lines.
+- **The one catch was a false alarm, fixed:** Beat 18's script spells "a hundred fourty dollar"; Nuance
+  said "forty", which the guard did not know as the same number, so Max said "Sorry, let me correct
+  that" for nothing. `words()` in `speech-checks.ts` now reads the script's spellings ("fourty",
+  "ninty") as the numbers they are. Replaying all 44 live transcripts through the fixed guard: 0 lines
+  stopped; both planted mistakes still caught.
+
+The live check is a scratch script (it needs `@livekit/rtc-node`, which the app does not use), kept
+outside the repo; its results are above.
 
 ## 3. Browser calls (you)
 
